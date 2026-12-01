@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google tag (gtag.js) — GA4 "Flashcard – Nanoelectronics & Quantum Devices" -->
+<script>
+(function(){
+  // Traccia solo il sito pubblicato, non copie locali o anteprime
+  if (location.hostname !== "namsat.github.io") return;
+  var ID = "G-JKQG05F22Z";
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", ID);
+})();
+</script>
 <title>Flashcard — Nanoelectronics & Quantum Devices</title>
 <style>
 :root{
@@ -929,8 +945,10 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 /* ---------- state ---------- */
 let deck=[],idx=0,answers={},title="",exam=false;
 
+function track(name,params){ try{ if(window.gtag) gtag("event",name,params||{}); }catch(e){} }
 function start(list,name,rand,isExam){
   deck=rand?shuffle(list):list; idx=0; answers={}; title=name; exam=!!isExam;
+  track("sezione_avviata",{sezione:name,domande:deck.length});
   $("home").classList.add("hidden"); $("result").classList.add("hidden");
   $("study").classList.remove("hidden");
   $("secName").textContent=name;
@@ -1012,6 +1030,7 @@ function finish(){
   $("study").classList.add("hidden"); $("result").classList.remove("hidden");
   $("rscore").textContent=g+" / "+tot;
   const p=Math.round(g/tot*100);
+  track("quiz_completato",{sezione:title,corrette:g,totale:tot,percentuale:p});
   $("rtext").textContent=p>=80?"Ottimo — "+p+"% di risposte corrette.":
                          p>=60?"Buono — "+p+"%, ripassa gli argomenti sbagliati.":
                                 p+"% corrette: conviene rivedere la sezione.";
