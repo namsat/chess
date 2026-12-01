@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcard — Nanoelectronics & Quantum Devices</title>
+<style>
+:root{
+  --bg:#0b0f17; --bg2:#111726; --card:#151c2c; --card2:#1b2436;
+  --line:#243048; --txt:#e8ecf4; --dim:#93a0b8; --dim2:#6b7892;
+  --acc:#5b9cff; --acc2:#8a7bff; --ok:#2fbf71; --okbg:#10301f; --no:#ff5d6c; --nobg:#331419;
+  --warn:#f0b429;
+  --s1:#5b9cff; --s2:#36c8b6; --s3:#f0894a; --s4:#a97bff; --s5:#ec6aa8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 700px at 15% -10%,#1b2748 0%,transparent 60%),
+             radial-gradient(900px 600px at 95% 0%,#2a1b3f 0%,transparent 55%),var(--bg);
+  color:var(--txt);
+  font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
+a{color:var(--acc)}
+h1{font-size:clamp(24px,4.5vw,34px);line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--dim);margin:0 0 26px;font-size:15px}
+.badge-src{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--dim2);
+  border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin-bottom:22px}
+
+/* ---- home ---- */
+.grid{display:grid;gap:12px}
+.sec{display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+  background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;
+  color:inherit;font:inherit;transition:.18s}
+.sec:hover{border-color:#3a4a6d;transform:translateY(-2px)}
+.dot{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;
+  font-weight:700;font-size:15px;color:#08101f}
+.sec h3{margin:0;font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+.sec p{margin:2px 0 0;font-size:13.5px;color:var(--dim)}
+.sec .cnt{margin-left:auto;font-size:13px;color:var(--dim2);white-space:nowrap;text-align:right}
+.sec .cnt b{display:block;color:var(--txt);font-size:19px;line-height:1.1}
+.rand{margin-top:16px;width:100%;border:1px dashed #3d4c70;background:rgba(91,156,255,.07)}
+.rand .dot{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+
+/* ---- study ---- */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:8px 13px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#3f5177;background:#212b40}
+.btn:disabled{opacity:.38;cursor:default}
+.btn.sm{padding:6px 11px;font-size:13px}
+.spacer{flex:1}
+.bar{height:5px;background:#1a2235;border-radius:99px;overflow:hidden;margin:4px 0 20px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));
+  border-radius:99px;transition:width .3s}
+.meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim2);margin-bottom:10px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px}
+.pill.v{color:var(--ok);border-color:#1f4b33;background:#10251b}
+.pill.d{color:var(--warn);border-color:#4a3a12;background:#241d0d}
+.score{margin-left:auto;font-variant-numeric:tabular-nums}
+.score .g{color:var(--ok)}.score .r{color:var(--no)}
+
+.qcard{background:linear-gradient(180deg,var(--card) 0%,#121929 100%);
+  border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;
+  box-shadow:0 18px 50px -24px rgba(0,0,0,.8)}
+.q{font-size:clamp(17px,2.4vw,20px);line-height:1.45;font-weight:600;letter-spacing:-.01em;margin:0 0 18px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  background:#18212f;border:1px solid #27324a;border-radius:12px;padding:12px 14px;
+  color:inherit;font:inherit;font-size:15px;line-height:1.45;cursor:pointer;transition:.14s}
+.opt:hover:not(.locked){border-color:#4a5f8c;background:#1d2738}
+.opt .k{flex:0 0 22px;height:22px;border-radius:6px;background:#283349;color:var(--dim);
+  display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+.opt.good{border-color:#2a7a52;background:var(--okbg)}
+.opt.good .k{background:var(--ok);color:#06240f}
+.opt.bad{border-color:#7a2e38;background:var(--nobg)}
+.opt.bad .k{background:var(--no);color:#2b0509}
+.opt.locked{cursor:default}
+.opt.dimmed{opacity:.55}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tfrow .opt{justify-content:center;font-weight:600;font-size:16px}
+
+.expl{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:14.5px;color:#c6d0e2}
+.expl b{color:var(--txt)}
+.verdict{font-weight:700;margin-bottom:6px}
+.verdict.g{color:var(--ok)}.verdict.r{color:var(--no)}
+.hidden{display:none}
+.nav{display:flex;gap:10px;margin-top:18px;align-items:center}
+.nav .btn{flex:1}
+.kbd{font-size:12px;color:var(--dim2);text-align:center;margin-top:16px}
+.kbd kbd{background:#1b2436;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:11px}
+.done{text-align:center;padding:40px 10px}
+.done .big{font-size:46px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+@media(max-width:560px){.wrap{padding:20px 14px 70px}.qcard{padding:18px 16px 16px}.sec{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<div id="home">
+  <h1>Flashcard — Nanoelectronics &amp; Quantum Devices</h1>
+  <p class="sub">Quiz a scelta multipla e vero/falso, divisi per argomento del programma.</p>
+  <div class="badge-src" id="srcbadge"></div>
+  <div class="grid" id="seclist"></div>
+  <button class="sec rand" id="btnRand">
+    <span class="dot">★</span>
+    <span>
+      <h3>Mix casuale</h3>
+      <p>Domande pescate da tutte le sezioni, in ordine casuale</p>
+    </span>
+    <span class="cnt"><b id="allcnt">0</b>domande</span>
+  </button>
+  <button class="sec rand" id="btnRand20" style="margin-top:10px">
+    <span class="dot" style="background:linear-gradient(135deg,var(--s3),var(--s5))">20</span>
+    <span>
+      <h3>Simulazione rapida</h3>
+      <p>20 domande casuali, con punteggio finale</p>
+    </span>
+    <span class="cnt"><b>20</b>domande</span>
+  </button>
+  <p class="kbd" style="margin-top:26px">
+    Le risposte evidenziate nel PDF sono marcate <span class="pill v">verificata</span>;
+    tutte le altre sono state ricavate dalla fisica del corso <span class="pill d">da verificare</span> — ricontrollale sugli appunti.
+  </p>
+</div>
+
+<!-- STUDY -->
+<div id="study" class="hidden">
+  <div class="top">
+    <button class="btn sm" id="btnHome">‹ Sezioni</button>
+    <strong id="secName" style="font-size:15px"></strong>
+    <span class="spacer"></span>
+    <button class="btn sm" id="btnShuffle">⇄ Mescola</button>
+    <button class="btn sm" id="btnRestart">↺ Ricomincia</button>
+  </div>
+  <div class="bar"><i id="prog" style="width:0%"></i></div>
+  <div class="meta">
+    <span id="counter"></span>
+    <span class="pill" id="typep"></span>
+    <span class="pill" id="verp"></span>
+    <span class="score" id="score"></span>
+  </div>
+
+  <div class="qcard" id="qcard">
+    <p class="q" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="expl hidden" id="expl"></div>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="btnPrev">← Precedente</button>
+    <button class="btn" id="btnReveal">Mostra risposta</button>
+    <button class="btn" id="btnNext">Successiva →</button>
+  </div>
+  <p class="kbd"><kbd>1</kbd>–<kbd>4</kbd> rispondi · <kbd>V</kbd>/<kbd>F</kbd> vero-falso · <kbd>←</kbd><kbd>→</kbd> naviga · <kbd>spazio</kbd> mostra risposta</p>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="hidden done">
+  <div class="big" id="rscore"></div>
+  <p class="sub" id="rtext"></p>
+  <button class="btn" id="btnAgain">↺ Rifai</button>
+  <button class="btn" id="btnHome2">Torna alle sezioni</button>
+</div>
+
+</div>
+<script>
+/* PARTE 1 — Sezione 1 (Solid State Physics Review) e Sezione 2 (Surface and interface effects) */
+const DATA_1 = [
+/* ===== SEZIONE 1 — SOLID STATE PHYSICS REVIEW ===== */
+{s:1,t:"mcq",q:"Which sentence about the Density of States in the bulk of a periodic solid structure is true?",
+o:["It's a function proportional to the square of the energy","It is also called the Fermi–Dirac distribution","It's a function proportional to the square root of the energy","It can be calculated experimentally using LEED"],a:2,v:true,
+e:"In 3D (bulk) g(E) ∝ √E. La Fermi–Dirac è una distribuzione di occupazione, non una DOS; LEED dà informazioni strutturali sulla superficie, non la DOS."},
+
+{s:1,t:"mcq",q:"Which of the following statements describe a Bravais lattice?",
+o:["A repeating pattern of atoms arranged randomly in space","A set of points in space where each point has an identical environment, representing the periodic arrangement of atoms in a crystal","A lattice with points that vary in distance and orientation throughout the structure","A periodic arrangement of atoms in space"],a:1,
+e:"Il reticolo di Bravais è l'insieme di punti matematici tutti con intorno identico. Non è un insieme di atomi (quello è reticolo + base), e non può essere casuale o irregolare."},
+
+{s:1,t:"mcq",q:"The Bloch Theorem says that:",
+o:["The Bloch state has the same periodicity of the Bravais lattice","The Bloch state is the product of two periodic functions","The Bloch state is the product of a complex exponential and a periodic function with the same periodicity of the indirect lattice constant","The Bloch state is the product of a complex exponential and a periodic function with the same periodicity of the Bravais lattice"],a:3,
+e:"ψ(r) = e^{ik·r} u(r), con u(r) periodica secondo il reticolo di Bravais (diretto). Lo stato in sé NON è periodico: solo |ψ|² lo è."},
+
+{s:1,t:"mcq",q:"If we imagine doubling all lattice parameters of the cell of a crystal:",
+o:["The volume of the Wigner–Seitz cell is multiplied by 2","The volume of the Brillouin zone is divided by 8","We can accommodate 8 times more electrons in each cell","We can accommodate 2 times more electrons in each cell"],a:1,
+e:"V_cella → 8V, quindi il volume della zona di Brillouin (∝ 1/V) si divide per 8. La cella WS si moltiplica per 8, non per 2."},
+
+{s:1,t:"mcq",q:"The Si crystalline structure is NOT characterized by:",
+o:["Number of coordination equal to 12","An FCC cell with a basis of two Si atoms","Number of coordination equal to 4","Diamond structure"],a:0,
+e:"Il Si ha struttura diamante (FCC + base di 2 atomi) con numero di coordinazione 4 (legami tetraedrici sp³). La coordinazione 12 è tipica di FCC/HCP compatti."},
+
+{s:1,t:"tf",q:"The first Brillouin zone is defined as the Wigner–Seitz Cell of the direct lattice",a:false,
+e:"La prima zona di Brillouin è la cella di Wigner–Seitz del reticolo RECIPROCO, non di quello diretto."},
+
+{s:1,t:"mcq",q:"The Joint Density of States g(hν):",
+o:["counts the number of states whose energy level differs from that of vacuum by a quantity equal to hν","counts the number of states whose energy is equal to hν","counts the number of pairs of states whose energy difference is equal to (Eg − hν), where Eg is the energy band gap","is equal to zero when (hν < Eg), where Eg is the energy band gap"],a:3,
+e:"La JDOS conta le coppie di stati (VB, CB) separate esattamente da hν: per hν < Eg non esistono coppie, quindi è nulla (e da lì cresce come √(hν−Eg) nel bulk)."},
+
+{s:1,t:"mcq",q:"In indirect semiconductors:",
+o:["the transition of an electron from VB to CB is more probable than in direct semiconductors thanks to the additional energy given by the formation of a phonon","the transition of an electron from VB to CB is never possible","the transition of an electron from VB to CB is less probable than in direct semiconductors due to the presence of a third particle beside electron and photon, a phonon","the absorption coefficient is inversely proportional to the square of (hν ± ħΩ − Eg)"],a:2,
+e:"La transizione indiretta richiede l'intervento di un fonone per conservare il momento: processo a tre corpi, quindi molto meno probabile. L'assorbimento va come (hν ± ħΩ − Eg)², non come il suo inverso."},
+
+{s:1,t:"mcq",q:"What is needed for stimulated emission to dominate over absorption in a material?",
+o:["The material must be at low temperatures, close to the absolute zero","The incoming photon energy must be smaller than the energy gap of the material","The population of higher energy states must exceed that of lower energy states","Stimulated emission can never be the predominant event"],a:2,
+e:"Serve l'inversione di popolazione: N₂ > N₁. I coefficienti di Einstein per assorbimento ed emissione stimolata sono uguali, quindi vince il processo con più popolazione di partenza."},
+
+{s:1,t:"mcq",q:"In crystals, defects:",
+o:["Decrease the mobility of carriers","Act as scattering centers","Act as recombination centers","All of the above"],a:3,
+e:"I difetti fanno tutte queste cose: sono centri di scattering (riducendo la mobilità) e centri di ricombinazione (riducendo la vita media dei portatori)."},
+
+{s:1,t:"mcq",q:"Which of the following statements about excitons is false?",
+o:["An exciton is determined by the Coulomb interaction between an electron and a hole during the absorption process","The excitons usually become more relevant when the temperature is way higher than room temperature","The Frenkel excitons are more stable at higher temperatures than the Wannier–Mott ones","For a free exciton the radius of the electron–hole orbit depends quadratically on the principal quantum number"],a:1,
+e:"Falsa: gli eccitoni sono rilevanti a BASSA temperatura, perché l'energia di legame (pochi–decine di meV) deve essere maggiore di k_BT. I Frenkel (legame ~eV) sopravvivono a T più alte; r ∝ n² è corretto (modello idrogenoide)."},
+
+{s:1,t:"mcq",q:"Which of these statements is false?",
+o:["Coulomb interaction makes free exciton energy larger than E_G (energy necessary to generate an e/h pair)","Free exciton absorption can only be observed in the absorption spectrum of very pure samples","Free exciton Bohr radius decreases as E_G increases","In a semiconductor with excitonic effects, the absorption spectrum presents absorption lines for energies < E_G"],a:0,
+e:"Falsa: l'attrazione coulombiana ABBASSA l'energia dello stato eccitonico sotto E_G (E_x = E_G − E_binding). Per questo le righe eccitoniche cadono sotto gap (opzione 4, vera)."},
+
+{s:1,t:"mcq",q:"Select the wrong sentence:",
+o:["Wannier–Mott excitons are characterized by a large radius with respect to the Frenkel excitons","Frenkel excitons are characterized by a higher Coulomb interaction (between electron and hole) with respect to Wannier–Mott excitons","Wannier–Mott excitons can be seen more easily at higher temperatures","The optical emission line of a semiconductor corresponds to the energy gap"],a:2,
+e:"Sbagliata: i Wannier–Mott hanno energia di legame piccola (~meV), quindi si osservano solo a bassa temperatura. ⚠️ Nota: anche l'opzione 4 è discutibile (l'emissione eccitonica cade sotto gap): se il docente intendeva quella, la risposta sarebbe la 4."},
+
+{s:1,t:"mcq",q:"What is the term that, if considered, can lead to the creation of the exciton?",
+o:["Phonon interaction","Quantum tunneling","Coulomb interaction","None of the above"],a:2,
+e:"L'eccitone nasce dall'interazione coulombiana attrattiva fra l'elettrone in CB e la lacuna in VB, trascurata nel modello a particelle indipendenti."},
+
+{s:1,t:"mcq",q:"Which of the following statements about Fermi's Golden Rule is not correct?",
+o:["It is characterized by a time dependence due to the coefficient presence","It can be written in terms of joint density of states","It describes the rate at which electrons are excited from a quantum initial state to a quantum final state by absorption of a photon of frequency ω","Select the frequencies that match the energy difference in order to have absorption"],a:0,
+e:"Non corretta: la Regola d'Oro fornisce un RATE costante nel tempo (transizioni per unità di tempo), ricavato nel limite di tempi lunghi della teoria perturbativa dipendente dal tempo. Le altre tre affermazioni sono corrette (δ di Dirac → regola di selezione in energia, riscrivibile con la JDOS)."},
+
+/* ===== SEZIONE 2 — SURFACE AND INTERFACE EFFECTS ===== */
+{s:2,t:"mcq",q:"What's the planar resolution (x and y) of an STM image?",
+o:["1 Å","0.1 Å","1 nm","10 nm"],a:0,
+e:"Risoluzione laterale ~1 Å (atomica); la risoluzione verticale è ancora migliore, ~0.1 Å, grazie alla dipendenza esponenziale della corrente di tunneling dalla distanza."},
+
+{s:2,t:"mcq",q:"Which of the following options represents the typical density of atoms at the surface in a crystal structure? (unità ricostruite dal PDF)",
+o:["10²² [cm⁻³]","10¹⁵ [cm⁻²]","10¹² [cm⁻²]","10¹⁵ [cm⁻³]"],a:1,
+e:"Una superficie ha ~10¹⁵ atomi/cm² (≈ (10²² cm⁻³)^{2/3}). Attenzione all'unità: è una densità superficiale, quindi cm⁻²."},
+
+{s:2,t:"mcq",q:"When you create a surface, what are the elements or compounds that most probably give rise to surface reconstruction?",
+o:["Ionic compounds, because of the directionality of the Coulomb interaction that involves the ions on the surface","Metallic elements, because of the presence of delocalized electrons","Covalent compounds, because atoms try to restore the covalent bonds broken in the creation of the surface","It depends on the specific crystallographic plane along which the material is cleaved"],a:2,
+e:"Nei covalenti il taglio lascia dangling bonds molto energetici e direzionali: gli atomi si riorganizzano (es. Si(111) 7×7) per saturarli. Nei metalli, con legame non direzionale, si ha in genere solo rilassamento."},
+
+{s:2,t:"mcq",q:"When using the scanning tunneling microscope on a specimen whose topography is completely unknown, it is convenient to use:",
+o:["Constant height mode, because it gives the highest resolution","Constant current mode, in order to avoid damaging the tip","Constant height mode, because it plots directly the topography of the sample","The two modes are equivalent"],a:1,
+e:"A corrente costante il feedback aggiusta z e segue il profilo: su topografia ignota evita che la punta urti una asperità. Il modo ad altezza costante è più veloce ma solo per superfici già note e molto piatte."},
+
+{s:2,t:"mcq",q:"A surface donor state:",
+o:["It's close to the bottom of the CB and when empty is positively charged","It's close to the top of the VB and when empty is neutral","It's close to the top of the VB and when empty is positively charged","It's close to the bottom of the CB and when empty is neutral"],a:2,
+e:"Gli stati donor-like derivano dalla banda di valenza (vicini al top della VB): neutri se occupati, positivi se vuoti. Gli acceptor-like derivano dalla CB: neutri se vuoti, negativi se occupati."},
+
+{s:2,t:"mcq",q:"In a nanostructure:",
+o:["The volume/surface ratio is high","The conductivity is higher in the depleted region","The surface effects affect a small region of the structure","A defect could induce the formation of extrinsic surface states"],a:3,
+e:"I difetti (vacanze, adatomi, impurezze) generano stati di superficie estrinseci. Le altre sono false: nelle nanostrutture è alto il rapporto SUPERFICIE/volume, la zona svuotata è meno conduttiva e gli effetti di superficie dominano gran parte del volume."},
+
+{s:2,t:"mcq",q:"For an n-type semiconductor with acceptor surface states:",
+o:["There is a density of surface states of 10¹⁵ / cm³","Out of equilibrium the Fermi level is above the acceptor state","The space charges generated behave as free charges","The equilibrium condition is characterized by a downward band bending"],a:1,
+e:"Prima dell'equilibrio E_F (vicino alla CB, n-type) sta sopra lo stato acceptor: per questo gli elettroni fluiscono negli stati di superficie, caricandoli negativamente → zona di svuotamento e band bending verso l'ALTO. Le cariche spaziali sono fisse (ioni donori), e la densità di stati di superficie si misura in cm⁻²."},
+
+{s:2,t:"mcq",q:"Which sentence on Scanning Tunnelling Microscopy is true?",
+o:["The sample can be an insulator","The resolution is better on the x–y direction than on z direction","The tunnelling current depends quadratically on the tip–surface distance","The measurement of the tunnelling current allows to get information on the density of states"],a:3,
+e:"La corrente di tunneling è proporzionale all'integrale della LDOS del campione: da qui la spettroscopia STS (dI/dV). Il campione deve essere conduttivo, la risoluzione in z è migliore che in x–y e la dipendenza da d è esponenziale, non quadratica."},
+
+{s:2,t:"mcq",q:"In a semi-infinite 1D chain model for surface band structure, surface states:",
+o:["Appear strictly within the bulk valence band","Decay exponentially into the bulk and do not affect bulk energy levels","Decay exponentially into the bulk and affect bulk energy levels","Appear strictly at the conduction band minimum"],a:1,
+e:"Lo stato di superficie ha k complesso: decade esponenzialmente nel bulk e la sua energia cade nel gap proiettato, mentre le bande di bulk restano praticamente inalterate (la perturbazione è localizzata alla superficie)."},
+
+{s:2,t:"mcq",q:"Which of the following statements correctly describes surface reconstruction?",
+o:["The surface unit cell remains that of the ideal surface","The surface unit cell is different from the truncated bulk","An atom or an ion is adsorbed on the surface","The energy of the dangling bonds on the surface increases"],a:1,
+e:"Ricostruzione = la cella unitaria di superficie cambia rispetto al bulk troncato (es. 2×1, 7×7). Se la cella resta 1×1 con solo spostamenti verticali si parla di rilassamento; l'adsorbimento è un altro fenomeno; la ricostruzione ABBASSA l'energia."},
+
+{s:2,t:"mcq",q:"What energy range is used for LEED?",
+o:["0.2–1 eV","1–20 eV","20–1000 eV","1000–2000 eV"],a:2,
+e:"20–1000 eV: in questo intervallo λ ≈ 1 Å (confrontabile con le distanze atomiche) e il cammino libero medio elastico è di pochi Å, quindi la tecnica è sensibile solo ai primi strati."},
+
+{s:2,t:"tf",q:"Surface states derived from the conduction band are called acceptor-like",a:true,
+e:"Vero: derivando dalla CB sono neutri quando vuoti e negativi quando occupati, esattamente come un accettore."},
+
+{s:2,t:"tf",q:"The surface of a semiconductor can present metallic characteristics due to surface states",a:true,
+e:"Vero: se gli stati di superficie formano una sub-banda parzialmente riempita che attraversa E_F, la superficie è metallica anche se il bulk è semiconduttore (es. Si(111) 2×1)."},
+
+{s:2,t:"tf",q:"The surface electronic structure differs from the bulk electronic structure, and it is described by the presence of sub-bands",a:true,
+e:"Vero: la rottura della periodicità lungo z lascia periodicità 2D nel piano, quindi gli stati di superficie si dispongono in sub-bande E_SS(k∥)."},
+
+{s:2,t:"mcq",q:"In which of the following applications is the STM used as a lithography tool for the nano-oxidation of titanium (Ti)?",
+o:["High Electron Mobility Transistor (HEMT)","Single Electron Transistor (SET)","Quantum Well Laser Diode","Resonant-tunneling Diode"],a:1,
+e:"La nano-ossidazione locale con punta STM/AFM serve a disegnare le due barriere di tunnel che isolano l'isola del SET, struttura che richiede dimensioni nanometriche definite litograficamente."},
+
+{s:2,t:"mcq",q:"Which of the following statements about surface energy and surface properties in crystalline solids is NOT correct?",
+o:["The surface energy is typically positive","To minimize its surface energy, a crystal may undergo surface reconstruction","The work function is always higher at the surface than at the bulk","Surface energy per unit area depends on the crystal orientation"],a:2,
+e:"Non corretta: la work function è per definizione una proprietà di superficie (dipende dal dipolo superficiale e dall'orientazione cristallografica); non esiste una work function \"di bulk\" da confrontare."},
+
+{s:2,t:"mcq",q:"Considering LEED:",
+o:["Low energy electrons possess elastic mean free paths between 5–20 Å","The complete three-dimensional structure of the crystal, including internal dislocations, can be deduced","It allows to obtain complete surface geometry, including also bond lengths and angles","The only way to find the number of diffracted beams emerging from a surface at a given energy is based on numerical methods"],a:0,
+e:"Vero: a 20–1000 eV il cammino libero medio elastico è di 5–20 Å (minimo della curva universale), da cui l'estrema sensibilità superficiale. Dal pattern si ricava la periodicità 2D; per lunghezze e angoli di legame serve l'analisi I–V delle intensità."},
+
+{s:2,t:"mcq",q:"Considering surface states:",
+o:["Extrinsic surface states usually present 2D translational symmetry","Intrinsic states originate from the lack of bonding partners on one side of surface atoms, while extrinsic states result from surface defects","Extrinsic surface states are always neutral, regardless of electron occupancy","Surface states near the conduction band are referred to as donor states, following the same nomenclature of the doping in semiconductors"],a:1,
+e:"Gli stati intrinseci vengono dai dangling bonds della superficie ideale; quelli estrinseci da difetti/adsorbati e proprio per questo NON hanno simmetria traslazionale 2D. Gli stati vicini alla CB sono acceptor-like, non donor."},
+
+{s:2,t:"mcq",q:"Considering their charge state, how can the donor-like surface states be described?",
+o:["They derive from the conduction band and can generate a negative charge if occupied","They derive from the valence band and can generate a positive charge if empty","They derive from the conduction band and can generate a positive charge if empty","They derive from the valence band and can generate a negative charge if occupied"],a:1,
+e:"Donor-like = derivati dalla VB: neutri se occupati, positivi se svuotati (hanno \"donato\" l'elettrone)."},
+
+{s:2,t:"mcq",q:"Regarding surface electronic energy bands:",
+o:["Surface states energy levels E_SS(k∥) fall within the band gap of the 2D projected bulk band structure","Bulk states are described just by the perpendicular component of the wave vector","Surface states energy levels E_SS(k∥) fall either within the VB or CB depending on the nature of the surface state, donor or acceptor respectively","Pure surface states are described by a Bloch wavefunction inside the crystal and an exponentially decreasing wavefunction on the vacuum side"],a:0,
+e:"Gli stati di superficie \"puri\" esistono solo dove non c'è continuo di bulk con cui mescolarsi: cadono nel gap della struttura a bande proiettata 2D. Dentro il cristallo decadono esponenzialmente (k complesso), non sono onde di Bloch."},
+
+{s:2,t:"mcq",q:"Ni (110) (2×2) O: considering this Wood's notation, which sentence is true?",
+o:["The lattice of the reconstructed surface is twice the ideal lattice, and the Ni is the substrate","The lattice of the reconstructed surface is half the ideal lattice, and the Ni is the substrate","The lattice of the reconstructed surface is twice the ideal lattice, and the O is the substrate","The lattice of the reconstructed surface is half the ideal lattice, and the O is the substrate"],a:0,
+e:"Notazione di Wood: Substrato(hkl) (n×m) Adsorbato. Qui Ni(110) è il substrato, O l'adsorbato e la cella di superficie ha lati doppi di quella ideale."},
+
+{s:2,t:"mcq",q:"Find the corresponding real space surface lattice parameters, starting from a matrix connecting surface and bulk reciprocal-space lattice parameters equal to diag(1/2, 1/2):",
+o:["a_s1 = ½ a_b1 , a_s2 = ½ a_b2","a_s1 = a_b1 + a_b2 , a_s2 = a_b1 + a_b2","a_s1 = 2 a_b1 , a_s2 = 2 a_b2","a_s1 = a_b1 , a_s2 = a_b2"],a:2,
+e:"Nello spazio reciproco e in quello diretto le matrici sono inverse l'una dell'altra: se i vettori reciproci sono dimezzati, quelli reali raddoppiano → ricostruzione 2×2."},
+
+{s:2,t:"mcq",q:"Which of the following is not possible by means of a Scanning Tunneling Microscopy set-up?",
+o:["Performing spectroscopic measurements","Imaging non-conductive materials without modification","Creating nanostructures","High-resolution imaging of conductive surfaces"],a:1,
+e:"L'STM richiede corrente di tunneling, quindi un campione conduttivo: un isolante non è osservabile senza modificarlo (es. ricoprendolo). Spettroscopia (STS) e manipolazione atomica sono invece possibili."},
+
+{s:2,t:"tf",q:"One of the major limitations of the STM is its limited scanning range",a:true,
+e:"Vero: il range di scansione è tipicamente ≲ qualche µm, molto piccolo rispetto alle tecniche ottiche o SEM."},
+
+{s:2,t:"tf",q:"One of the limitations of Scanning Tunneling Microscopy is the fact that the specimen surface must be conducting",a:true,
+e:"Vero: serve una corrente di tunneling misurabile, quindi campione conduttivo o semiconduttivo (per gli isolanti si usa l'AFM)."},
+
+{s:2,t:"tf",q:"Intrinsic surface states have energy levels that are always completely independent of the bulk band structure",a:false,
+e:"Falso: nascono dalle bande di bulk (si scindono da VB/CB) e la loro posizione è determinata dal gap proiettato del bulk."},
+
+{s:2,t:"tf",q:"In STM, if applying a negative voltage on the sample with respect to the tip, electrons will tend to come across into the empty energy states of the tip by tunneling",a:true,
+e:"Vero: campione a potenziale negativo → i suoi livelli si alzano e gli elettroni degli stati occupati del campione passano negli stati vuoti della punta (si sondano gli stati occupati del campione)."},
+
+{s:2,t:"tf",q:"After the surface reconstruction, the atoms on the surface maintain the same periodicity of the atoms in the bulk",a:false,
+e:"Falso: è proprio il cambio di periodicità a definire la ricostruzione. La periodicità si conserva nel rilassamento."},
+
+{s:2,t:"tf",q:"The Acceptor surface states are closer to the Conduction Band than to the Valence Band",a:true,
+e:"Vero: gli stati acceptor-like derivano dalla CB e si collocano nella parte alta del gap."},
+
+{s:2,t:"tf",q:"The Wood notation for a relaxed surface can be 1×2",a:false,
+e:"Falso: in un rilassamento la cella di superficie non cambia, quindi la notazione è 1×1 (si spostano solo le distanze interplanari)."},
+
+{s:2,t:"tf",q:"Knowing the modulus of a₁ and a₂ (lattice parameters of the direct lattice) is enough to determine the 2D reciprocal lattice",a:false,
+e:"Falso: serve anche l'angolo tra a₁ e a₂, perché i vettori reciproci dipendono dall'orientazione relativa (b₁ ⊥ a₂, b₂ ⊥ a₁)."},
+
+{s:2,t:"tf",q:"Scanning Tunneling Microscopy observes surface structures in reciprocal space, while Low-Energy Electron Diffraction observes them in real space",a:false,
+e:"Falso: è l'opposto. L'STM dà immagini nello spazio reale, il LEED un pattern di diffrazione nello spazio reciproco."},
+
+{s:2,t:"tf",q:"During the emission of a photoelectron from a surface state in Photoemission Spectroscopy, the momentum perpendicular to the surface is conserved",a:false,
+e:"Falso: solo la componente PARALLELA k∥ si conserva (la periodicità lungo z è rotta dalla superficie). Per questo la ARPES misura naturalmente E(k∥) degli stati di superficie."}
+];
+
+/* PARTE 2 — Sezione 3 (Heterojunctions, 2DEG and HEMT) */
+const DATA_2 = [
+{s:3,t:"mcq",q:"Which of the following statements about a 2DEG is correct?",
+o:["The energy levels in the z-direction form a continuous spectrum","The density of states for a 2DEG is proportional to √E, similar to a three-dimensional electron gas","The density of states for a given subband is not constant and depends on the energy","In a 2DEG, electrons exhibit a paraboloid dispersion relation in the x- and y-directions, with energy E = ħ²k²/2m*, where m* is the effective mass of the electron"],a:3,v:true,
+e:"Nel 2DEG il moto è libero nel piano (dispersione parabolica → paraboloide in k_x,k_y) e quantizzato lungo z. La DOS di ogni sub-banda è costante, m*/πħ²."},
+
+{s:3,t:"mcq",q:"In a 2DEG:",
+o:["The electron mobility is high in the direction perpendicular to the interface","In the direction parallel to the interface the solution of the Schrödinger equation is described by Bloch states","In the direction perpendicular to the surface the energy levels are quantized","The density of states has a quadratic dependence on the energy"],a:2,
+e:"Il confinamento è lungo la direzione perpendicolare all'interfaccia → livelli discreti (sub-bande). Nel piano gli elettroni sono liberi (onde piane) e la DOS è a gradini costanti."},
+
+{s:3,t:"mcq",q:"How many allowed states are there in a subband of a 2DEG?",
+o:["It depends","Infinite","Two","N, with N the number of electrons of the material"],a:1,
+e:"All'interno di una sub-banda il moto nel piano non è quantizzato: k_x, k_y variano in modo (quasi) continuo, quindi gli stati disponibili sono infiniti. Il riempimento è poi dato dal livello di Fermi."},
+
+{s:3,t:"mcq",q:"In a 2DEG system, which factor primarily affects the mobility of the electrons within the two-dimensional plane?",
+o:["The presence of impurity at the interface where the 2DEG is formed","The thickness of the confinement layer in the third dimension","The temperature of the system","The atomic mass of the material creating the 2DEG structure"],a:0,
+e:"Il meccanismo limitante è lo scattering da impurezze ionizzate all'interfaccia: è proprio per allontanarle che si inserisce lo spacer non drogato nell'HEMT (modulation doping)."},
+
+{s:3,t:"mcq",q:"What is the function of the undoped AlGaAs layer, situated between the heavily doped n⁺AlGaAs layer and the 2DEG layer in HEMT devices?",
+o:["To increase the concentration of charge carriers in the 2DEG layer","To make a conductive pathway that allows electrons to move freely","To minimize ionized impurity scattering and enhance electron mobility in the 2DEG layer","To introduce a potential barrier for electrons restricting their flow into the 2DEG layer"],a:2,
+e:"Lo spacer separa spazialmente i donori ionizzati dal canale: gli elettroni restano, le impurezze no → scattering coulombiano ridotto e mobilità altissima."},
+
+{s:3,t:"mcq",q:"In HEMT devices, which is the purpose of the undoped AlGaAs layer present between the 2DEG and the n⁺ doped AlGaAs layers?",
+o:["To increase the doping concentration in the AlGaAs layers, in order to enhance electron mobility","To have a space between the two ionized layers that can minimize scattering, while ensuring high mobility thanks to the similar band gap of the two AlGaAs layers","To act as a semiconductor insulator, so that the carriers do not move between the layers","To increase the electrical resistance of the device, allowing a better performance"],a:1,
+e:"Stessa idea della domanda precedente: lo spacer è AlGaAs non drogato (stesso gap, nessuna barriera aggiuntiva) e serve solo a distanziare le cariche ionizzate dal gas di elettroni."},
+
+{s:3,t:"mcq",q:"The High-Electron-Mobility-Transistor (HEMT)…",
+o:["Requires the use of metal contacts whose Fermi level falls outside the semiconductor energy bandgap","Requires ion implantation in the central gate region","Exploits the use of a depletion layer occurring in the whole n⁺AlGaAs layer if thin enough","Is characterized by a channel that cannot be controlled by a voltage"],a:2,
+e:"Lo strato n⁺AlGaAs è sufficientemente sottile da essere completamente svuotato (dal contatto Schottky di gate e dal trasferimento di carica verso il canale): così la conduzione avviene solo nel 2DEG, controllato dalla tensione di gate."},
+
+{s:3,t:"mcq",q:"What can we say about the mobility of electrons in a type 1, N-n heterostructure?",
+o:["It is very high","It is very low","It has values typical for highly doped n semiconductors","It has values typical for p doped semiconductors"],a:0,
+e:"È il principio del modulation doping: gli elettroni provengono dal materiale a gap largo drogato ma si accumulano nel materiale a gap stretto non drogato → pochissimo scattering da impurezze, mobilità molto elevata."},
+
+{s:3,t:"mcq",q:"In Type-I heterostructures:",
+o:["CB and VB of one material are always larger than CB and VB of the second material","CB of the first material is lower than the CB of the second material","E_G of one material must be larger than E_G of the other material","There can be confinement just for electrons and not for holes"],a:2,
+e:"Nel tipo I il gap minore è completamente \"dentro\" quello maggiore (straddling): condizione necessaria è che i due gap siano diversi, e il confinamento riguarda sia elettroni sia lacune nello stesso materiale."},
+
+{s:3,t:"mcq",q:"Type-I heterojunctions are characterized by:",
+o:["Conduction band and valence band edges of one material lying entirely within the bandgap of the other","Both conduction and valence bands of one material being higher in energy than the other","Two samples of the same material with different doping type (p or n)","Two samples of the same material with different doping level, but same type (p or n)"],a:0,
+e:"Tipo I = straddling gap. L'opzione 2 descrive il tipo II (staggered); le ultime due descrivono omogiunzioni p-n e n-n⁺."},
+
+{s:3,t:"mcq",q:"Consider two semiconductors with different bandgap, one almost intrinsic and the other heavily doped. What happens when the type I heterojunction forms at thermodynamical equilibrium?",
+o:["The Fermi level is different between the two materials","The doping is grown on one side but the carriers can't migrate to the other side from both directions","This creates a so-called 1D Electron Gas, with a confinement along 2 dimensions","An electric field is created by the charge transfer which squeezes the electrons along the interface between the two semiconductors"],a:3,
+e:"All'equilibrio E_F è unico (opzione 1 falsa). Il trasferimento di carica dal lato drogato crea un campo elettrico e una buca triangolare che confina gli elettroni all'interfaccia: nasce un 2DEG (confinamento 1D, non 2D)."},
+
+{s:3,t:"mcq",q:"The density of states in a triangular potential well is:",
+o:["∝ √E","A step function in which each step has the same height","g(E) = m*/πħ² (singolo gradino)","A step function in which each step has a different height"],a:1,
+e:"Ogni sub-banda 2D contribuisce con lo stesso valore costante m*/πħ², quindi la DOS totale è una scala a gradini di altezza uguale; ciò che cambia nella buca triangolare è la SPAZIATURA dei gradini (dai zeri della funzione di Airy, E_n ∝ n^{2/3})."},
+
+{s:3,t:"mcq",q:"Calculate the density of states g(E) for a given subband of a 2D electron gas:",
+o:["g(E) = m*/(2πħ²)","g(E) = m*E/(πħ²)","g(E) = m*E/(2πħ²)","g(E) = m*/(πħ²)"],a:3,
+e:"g(E) = m*/(πħ²) per sub-banda, includendo la degenerazione di spin (indipendente da E). Senza il fattore 2 di spin si otterrebbe m*/(2πħ²)."},
+
+{s:3,t:"mcq",q:"What is the unit of ħ²/(m e E), where ħ = reduced Planck constant, m = mass of the particle, e = elementary charge, E = electric field?",
+o:["Cubic meter","Joules","Meter inverse","Meter"],a:0,
+e:"[ħ²] = J²s², [m] = kg, [eE] = N = J/m → J²s²·m/(kg·J) = J·s²·m/kg = m³. È il cubo della lunghezza caratteristica della buca triangolare (equazione di Airy)."},
+
+{s:3,t:"mcq",q:"The distance between each level in the solution of the Airy Equation:",
+o:["Increases exponentially","Decreases exponentially","Is constant","None of the above"],a:3,
+e:"Gli zeri della funzione di Airy danno E_n ∝ (n − ¼)^{2/3}: la spaziatura DIMINUISCE, ma come n^{−1/3}, non esponenzialmente."},
+
+{s:3,t:"mcq",q:"What is the primary goal of bandgap engineering in semiconductors?",
+o:["Increase material density","Enable new crystal structures","Control absorption and emission wavelength","Reduce thermal conductivity"],a:2,
+e:"Scegliendo composizione delle leghe e spessori dei layer si controllano gap e livelli confinati, quindi la lunghezza d'onda di assorbimento/emissione dei dispositivi optoelettronici."},
+
+{s:3,t:"mcq",q:"Which of the following materials can be used to form a lattice matched alloy?",
+o:["InN and GaN","GaAs and AlP","GaN and AlN","None of the previous answers is correct"],a:3,
+e:"Nessuna di queste coppie è lattice matched: GaAs 5.65 Å vs AlP 5.45 Å (~3.6%), GaN 3.19 Å vs AlN 3.11 Å (~2.4%), InN/GaN ~11%. La coppia davvero matched è GaAs/AlAs (5.653 vs 5.661 Å), da cui AlGaAs/GaAs."},
+
+{s:3,t:"mcq",q:"Which semiconductor is used for WMAP (Wilkinson Microwave Anisotropy Probe)?",
+o:["SiC","AlGaAs","GaAs","InP"],a:3,
+e:"Gli amplificatori a bassissimo rumore di WMAP usavano HEMT su InP, che offre rumore inferiore e mobilità più alta di AlGaAs/GaAs alle frequenze microonde e a temperature criogeniche."},
+
+{s:3,t:"tf",q:"Concerning a 2D electron gas, if you plot the density of states as a function of energy, you will obtain a series of step functions with diminishing heights as the energy increases, but always the same horizontal separation.",a:false,
+e:"Falso due volte: i gradini hanno tutti la stessa altezza (m*/πħ²) e la loro spaziatura non è costante (per buca infinita E_n ∝ n², quindi cresce)."},
+
+{s:3,t:"tf",q:"In a type II heterojunction, both conduction band energy and valence band energy are continuous at the interface.",a:false,
+e:"Falso: in qualunque eterogiunzione ci sono discontinuità ΔE_C e ΔE_V; nel tipo II sono dello stesso segno (band offset staggered), con elettroni e lacune confinati in materiali diversi."}
+];
+
+/* PARTE 3 — Sezione 4a: Quantum wells, superlattices, Bloch oscillations */
+const DATA_3 = [
+/* --- Quantum wells --- */
+{s:4,t:"mcq",q:"In a Quantum Well, the absorption energy necessary to excite an electron from the first hole energy level of the valence band to the first electron energy level of the conduction band:",
+o:["is lower than the energy gap of the semiconductor of the Q.W.","is equal to the energy gap of the semiconductor of the Q.W.","is higher than the energy gap of the semiconductor of the Q.W.","We cannot answer without any other information"],a:2,v:true,
+e:"L'energia di transizione è E_g + E_1^e + E_1^h: i livelli confinati si sommano al gap, quindi l'assorbimento effettivo è sempre maggiore del gap del materiale di pozzo (blue-shift da confinamento)."},
+
+{s:4,t:"mcq",q:"Select the correct statement about the real optical absorption spectrum in a Quantum Well:",
+o:["It is a simple stepwise function","For small energies it has a sort of stepwise behaviour and for higher energies it goes as the square root","…stepwise for small energies, √E for higher energies, plus some peaks given by the presence of heavy holes instead of light holes","…stepwise for small energies, √E for higher energies, plus peaks given by the presence of excitons"],a:3,
+e:"Tre ingredienti reali: i gradini della JDOS 2D, il recupero dell'andamento 3D (√E) ad alta energia perché la buca è finita, e i picchi eccitonici su ogni soglia (esaltati dal confinamento)."},
+
+{s:4,t:"mcq",q:"Select the wrong statement:",
+o:["For smaller well width of a Quantum Well, we have higher frequency of emission","If we increase the well width in a Superlattice (made with Quantum Wells) also the difference between the maximum and the minimum of the minibands increases","If we increase the potential barrier in a Superlattice we decrease the tunnelling probability of an electron between two Quantum Wells","If we increase the well width in a Superlattice also the effective mass increases"],a:1,v:true,
+e:"Sbagliata: aumentando la larghezza dei pozzi le funzioni d'onda si sovrappongono meno → le minibande si RESTRINGONO (minore dispersione) e di conseguenza la massa efficace aumenta (opzione 4, corretta)."},
+
+{s:4,t:"mcq",q:"Which of the following statements about Quantum Wells is not correct?",
+o:["Quantum wells allow discrete energy levels along the confinement direction, while electrons remain free to move in the other two dimensions","In order to have an electron confinement effect, the size of the well (d) has to be similar to the De Broglie wavelength associated to the electron","The discrete energy levels for an electron in a quantum well, which arise from the confinement potential, are evenly spaced in the E(k) plot","The quantum confinement is provided by the discontinuity in the bandgap at the semiconductor interfaces"],a:2,
+e:"Non corretta: i livelli non sono equispaziati. Per buca infinita E_n ∝ n², quindi la distanza fra livelli consecutivi cresce con n."},
+
+{s:4,t:"mcq",q:"What causes the sharp peaks in the absorption spectrum near the band edge in quantum wells?",
+o:["Phonon interactions increase the density of states","Enhanced Coulomb interactions allow excitons to form more readily","Defect states create localized energy levels near the band edge","In quantum wells we see a continuous absorption profile with no sharp peaks"],a:1,
+e:"Il confinamento avvicina elettrone e lacuna, aumentando l'energia di legame eccitonica: i picchi eccitonici diventano visibili anche a temperatura ambiente."},
+
+{s:4,t:"mcq",q:"In order to observe quantum confinement:",
+o:["The De Broglie wavelength of the electron must be smaller than the physical dimension of the nanostructure","The De Broglie wavelength of the electron must be of the same order of magnitude as the dimension of the nanostructure","The energy of the electron must be smaller than the bandgap","The energy of the electron must be similar to the bandgap"],a:1,
+e:"Serve λ_dB ≳ d (stesso ordine di grandezza o maggiore): solo così la quantizzazione dei livelli è apprezzabile. Se λ_dB ≪ d il sistema si comporta come il bulk."},
+
+{s:4,t:"mcq",q:"The confinement energy for a quantum well is:",
+o:["Directly proportional to d (physical length of the intermediate layer)","Directly proportional to d² (where d is the physical thickness of the well)","Higher for particles with higher mass","Higher for particles with lower mass"],a:3,v:true,
+e:"E_n = n²π²ħ²/(2m*d²): inversamente proporzionale a m* e a d². Quindi energia di confinamento maggiore per particelle leggere (elettroni ≫ lacune pesanti)."},
+
+{s:4,t:"mcq",q:"Which is the dependence of the absorption edge on the confinement size (d) in a quantum well?",
+o:["d²","1/d²","1/d","d"],a:1,
+e:"La soglia di assorbimento è E_g + E_1^e + E_1^h e i livelli confinati vanno come 1/d²."},
+
+{s:4,t:"mcq",q:"Which of the following statements about a semiconductor quantum well is correct?",
+o:["It can be obtained through two type II heterostructures","A particle inside the well has an extra contribution of Kinetic Energy due to the confinement","The motion of electrons and holes inside the well is quantized in all the three directions","In a Multi Quantum Well system an electron can go from one quantum well to the other thanks to the tunnel effect"],a:1,
+e:"Il confinamento aggiunge energia cinetica (E_1 > 0, conseguenza del principio di indeterminazione). Il pozzo si realizza con due interfacce di tipo I, la quantizzazione è lungo una sola direzione e nei MQW le barriere sono spesse → nessun accoppiamento per tunneling (quello è il superlattice)."},
+
+{s:4,t:"mcq",q:"Regarding a single semiconductor QW:",
+o:["A low band-gap material is confined between two wider band gap structures","It is obtained by stacking two type II heterojunctions","The thickness of the central semiconductor material must be much larger than the De Broglie wavelength of the confined electron","Discrete electron energy levels cannot be generated in the low band-gap material because in semiconductors electrons occupy wide band states"],a:0,
+e:"Definizione di pozzo quantico: materiale a gap minore fra due a gap maggiore (due interfacce di tipo I), con spessore confrontabile o inferiore a λ_dB."},
+
+{s:4,t:"mcq",q:"A quantum well…",
+o:["Can be realized characterized by 2 interfaces of type 1","Must have a width far larger than the De Broglie wavelength of electrons","Is easily realized by heterostructures with materials characterized by very different lattice constants","Cannot be used to tune bandgaps of materials exploited in optoelectronics"],a:0,
+e:"Due eterogiunzioni di tipo I affacciate danno il pozzo. Servono materiali lattice-matched (altrimenti dislocazioni), larghezza ≲ λ_dB, e il tuning del gap efficace è proprio l'uso principale in optoelettronica."},
+
+{s:4,t:"mcq",q:"Among the following statements on the quantum well, mark the false one:",
+o:["Electrons in the conduction band are described by plane-wave wavefunctions in the directions perpendicular to the well width","The electronic dispersion relation is described by paraboloids whose position depends on the quantum number n, arising because of confinement effects","Holes in the valence band are described by exponentially decaying wavefunctions inside the quantum well","The position of each state in the energy band diagram is not symmetric between valence and conduction band because electrons and holes have different effective masses"],a:2,
+e:"Falsa: dentro il pozzo le funzioni d'onda sono oscillanti (seni/coseni); il decadimento esponenziale avviene FUORI, nelle barriere (buca finita)."},
+
+{s:4,t:"mcq",q:"A quantum well is:",
+o:["A structure where electrons are free to move within the entire volume of the material","A layer in which particles are allowed to move only within specific energy levels","A thin layer that confines particles in one dimension, allowing them to move freely in the remaining two dimensions","A type of structure that restricts particle movement equally in all three spatial dimensions"],a:2,
+e:"Confinamento 1D + 2 direzioni libere = pozzo quantico (2DEG). Confinamento in tutte e tre le direzioni = quantum dot."},
+
+{s:4,t:"mcq",q:"A quantum well:",
+o:["Must have a width similar to the wavelength of UV photons that will be impinged and confined","Must have a width similar to the wavelength of the electrons that will be confined, evaluated with the De Broglie relations (λ = h/p; E = p²/2m)","Is always characterized by energy bands called minibands","Needs the lattice parameters of the semiconductors to be different in order to have more surface defects that enhance confinement"],a:1,
+e:"Il criterio è la lunghezza d'onda di De Broglie dell'ELETTRONE (nm), non del fotone. Le minibande appaiono solo nei superreticoli e i difetti sono sempre dannosi."},
+
+{s:4,t:"mcq",q:"Which of the following sizes of the quantum well can produce a quantum effect?",
+o:["d = 10 µm","d = 0.1 µm","d = 5 nm","d = 100 nm"],a:2,
+e:"λ_dB per un elettrone in un semiconduttore è di qualche nm–decina di nm: serve d di pochi nm. 100 nm e oltre danno livelli troppo ravvicinati rispetto a k_BT."},
+
+{s:4,t:"mcq",q:"Which materials are typically used to create a Quantum Well structure?",
+o:["GaAs and Si","AlGaAs and GaAs","GaP and InP","Si and Ge"],a:1,
+e:"GaAs/AlGaAs: stesso parametro reticolare (lattice matched) e gap diverso e modulabile con la frazione di Al. Le altre coppie hanno mismatch reticolare elevato."},
+
+{s:4,t:"mcq",q:"If we want to observe quantum confinement of an electron with de Broglie wavelength λ_dB in a quantum well of width d at T = 300 K:",
+o:["The width d must be comparable or smaller with respect to λ_dB","ħ²/(m*d²) > 3k_BT","The bigger the width with respect to the de Broglie length, the higher the quantum effects","The confinement energy must be smaller than the thermal energy of the electron"],a:0,
+e:"Condizione geometrica fondamentale: d ≲ λ_dB. ⚠️ Nota che l'opzione 2 esprime la condizione energetica (energia di confinamento > energia termica), anch'essa necessaria a 300 K: se il docente la considera la risposta, è la 2. Le opzioni 3 e 4 sono invece certamente false."},
+
+{s:4,t:"mcq",q:"Why, contrary to the purely theoretical prediction, do we lose the stepwise behaviour in the optical spectra of a Quantum Well as n rises?",
+o:["Because the quantum well has infinite depth, so the energy levels become closer, creating a continuous spectrum for high n","Because the electron–phonon interactions increase at high energy levels, smoothing the discrete spectrum","Because the potential of the wall is actually finite, so the behaviour shifts towards being ∝ √E","None of the previous answers is correct"],a:2,
+e:"La buca reale è finita: per n alto gli stati non sono più confinati e il sistema recupera il comportamento 3D, con JDOS ∝ √E."},
+
+{s:4,t:"mcq",q:"There are three main advantages in using a quantum well in a light emitting device; which is the wrong answer?",
+o:["The radiative efficiency is higher in a quantum well, due to the increased overlap between electrons and holes","There is the possibility of tuning the wavelength of the emitted light by varying the width of the quantum well","The technique used for building up a quantum well is easy and controllable, so very accurate devices in terms of emission wavelength are obtainable","The dimensions of the quantum well allow the use of non-matched combinations of materials and, consequently, a more controllable wavelength of emission"],a:3,
+e:"Sbagliata: il mismatch reticolare introduce dislocazioni e centri di ricombinazione non radiativa; la crescita richiede comunque materiali (pseudo)matched. I primi tre sono i veri vantaggi."},
+
+{s:4,t:"tf",q:"The number of nodes of the electron wavefunction in a quantum well is equal to the associated energy level",a:false,
+e:"Falso: per il livello n la funzione d'onda ha n−1 nodi all'interno del pozzo (ψ₁ non ha nodi interni)."},
+
+{s:4,t:"tf",q:"Consider a quantum well confined in the z direction. The eigenvalues of the eigenfunction depending on z are discrete and depend on the quantum number n.",a:true,
+e:"Vero: lungo z il problema è quello della buca di potenziale, con autovalori discreti E_n (∝ n² per buca infinita)."},
+
+{s:4,t:"tf",q:"Exciton states are more relevant in systems at high temperature",a:false,
+e:"Falso: serve k_BT < energia di legame eccitonica, quindi bassa temperatura (o forte confinamento, che aumenta il legame)."},
+
+{s:4,t:"tf",q:"When considering the absorption spectra of a Quantum Well, the anomalously high peaks that might appear are due to excitons.",a:true,
+e:"Vero: sono i picchi eccitonici su ciascuna soglia di sub-banda, esaltati dal confinamento."},
+
+{s:4,t:"tf",q:"Selection rule for a single quantum well states that transitions can only happen between subbands with a different n index",a:false,
+e:"Falso: la regola di selezione è Δn = 0 (sovrapposizione degli integrali fra stati con lo stesso indice); le transizioni con n diverso sono proibite o molto deboli."},
+
+{s:4,t:"tf",q:"Confinement gives rise to a high exciton effect",a:true,
+e:"Vero: il confinamento riduce la distanza media elettrone-lacuna e aumenta l'energia di legame dell'eccitone, rendendolo osservabile anche a 300 K."},
+
+{s:4,t:"tf",q:"A quantum well laser can emit radiation in the range of visible but not in that of infrared.",a:false,
+e:"Falso: scegliendo materiali e larghezza del pozzo si copre dal visibile all'infrarosso (es. InGaAsP/InP a 1.3–1.55 µm per le telecomunicazioni)."},
+
+{s:4,t:"tf",q:"A quantum well structure is a 2-dimensional nanostructure in which electrons are confined along 2 directions",a:false,
+e:"Falso: nel pozzo quantico il confinamento è lungo UNA sola direzione (restano 2 gradi di libertà, da cui il nome \"2D\")."},
+
+{s:4,t:"tf",q:"In a quantum dot the confinement is along y, z",a:false,
+e:"Falso: nel quantum dot il confinamento è lungo tutte e tre le direzioni (sistema 0D). Confinamento lungo y e z = quantum wire."},
+
+{s:4,t:"tf",q:"The size of a semiconductor influences the electron occupancy",a:true,
+e:"Vero: riducendo le dimensioni cambia la DOS (3D → 2D → 1D → 0D) e la posizione dei livelli confinati, quindi come gli elettroni si distribuiscono in energia."},
+
+/* --- Superlattices and minibands --- */
+{s:4,t:"mcq",q:"In infinite Quantum Well superlattices, which is the parameter that primarily controls the width of the minibands?",
+o:["The temperature of the material","The total number of layers","The level of impurities in the material","The width of the individual layers"],a:3,
+e:"La larghezza delle minibande dipende dall'accoppiamento per tunneling fra pozzi adiacenti, fissato dalle larghezze di pozzo e barriera (geometria dei layer)."},
+
+{s:4,t:"mcq",q:"In a one-dimensional infinite quantum well superlattice, the formation of minibands arises primarily due to:",
+o:["The quantization of energy levels within each well, creating discrete states completely isolated from one another","The overlap of wavefunctions from neighbouring wells, which allows tunneling between wells and leads to the splitting of energy levels","The random distribution of well widths, which leads to localized energy levels","The presence of a finite barrier height, which confines the electrons strictly within each well and prevents any wavefunction overlap"],a:1,
+e:"È lo stesso meccanismo tight-binding del cristallo: l'overlap delle funzioni d'onda dei pozzi vicini scinde i livelli degeneri in minibande di larghezza finita."},
+
+{s:4,t:"mcq",q:"The minibands of a superlattice:",
+o:["have higher dispersion if the size of the wells increases","have fixed dispersion, even if the width of the wells is changed","become flat when the width of the barriers is too big and no tunneling effect occurs","are not correlated to the effective mass of the electron in the wells"],a:2,
+e:"Barriere larghe → nessun accoppiamento → minibande piatte (livelli discreti del singolo pozzo, come in un MQW). La dispersione è inoltre inversamente legata alla massa efficace: m* ∝ 1/(d²E/dk²)."},
+
+{s:4,t:"mcq",q:"The effective mass of an electron in a superlattice can be engineered by adjusting:",
+o:["The thickness of the substrate","The electric field applied","The temperature of the superlattice","The ratio of well to barrier width"],a:3,
+e:"Il rapporto l_w/l_b controlla l'accoppiamento fra pozzi, quindi la larghezza della miniband e la curvatura E(k), cioè m*."},
+
+{s:4,t:"mcq",q:"Carriers within the superlattice:",
+o:["Can occupy continuous energy ranges called minibands, with wider ranges for higher energy values","Can occupy continuous energy ranges called minibands, with equal width ranges for higher energy values","Occupy discrete energy levels","Can occupy continuous energy ranges called minibands generated by the periodicity of the crystal"],a:0,
+e:"Le minibande più alte in energia sono più larghe: gli stati sono meno confinati, la barriera è relativamente più trasparente e l'accoppiamento fra pozzi più forte. La periodicità in gioco è quella del SUPERRETICOLO, non del cristallo."},
+
+{s:4,t:"mcq",q:"By changing the l_w/l_b parameter in the fabrication of a superlattice (w: well, b: barrier):",
+o:["Minibands ranges do not change, while effective mass of carriers changes","Minibands ranges change, together with effective mass of carriers","It is not possible to change such parameter","Neither minibands ranges nor effective mass change"],a:1,
+e:"Larghezza delle minibande e massa efficace sono due facce della stessa medaglia (dispersione E(k)): cambiano insieme quando si modifica l_w/l_b."},
+
+{s:4,t:"mcq",q:"All the mathematical conditions to impose to solve the Schrödinger equation of a sequence of quantum wells (superlattice) are:",
+o:["The continuity of the wave function and the continuity of its first derivative","The continuity of the wave function, of its first derivative, and also that it is a Bloch state due to the confinement of the electrons inside the quantum well","The continuity of the wave function, of its first derivative, and also that it is a Bloch state due to the periodicity of the superlattice","The continuity of the wave function and also that it is a Bloch state"],a:2,
+e:"Alle due condizioni di raccordo (ψ e ψ′/m* continue) si aggiunge il teorema di Bloch, applicabile grazie alla PERIODICITÀ del superreticolo: ψ(z+a) = e^{iqa}ψ(z)."},
+
+{s:4,t:"mcq",q:"In a Superlattice:",
+o:["There is the repetition of equal quantum wells that are strongly separated by a barrier","We need to match the eigenfunctions of well and barrier in order to obtain a system of equations that will link energy levels to k vectors (band diagram)","The minibands show up by imposing the determinant of the matrix of the boundary conditions different from zero","The Density of States has the same shape as a single quantum well"],a:1,
+e:"Il raccordo delle autofunzioni nei vari strati dà il sistema omogeneo la cui condizione di solubilità (determinante = 0, non ≠ 0) fornisce la relazione E(q), cioè le minibande. Se le barriere separassero \"fortemente\" i pozzi non ci sarebbe superreticolo ma un MQW."},
+
+{s:4,t:"tf",q:"In the superlattice, if l_w increases, the dispersion in the band is lower",a:true,
+e:"Vero: pozzi più larghi → stati più confinati e meno sovrapposti → minibande più strette (minore dispersione, massa efficace maggiore)."},
+
+{s:4,t:"tf",q:"The width of the minibands in a superlattice is typically larger for the valence band than the conduction band because of the higher effective mass of the holes with respect to that of electrons.",a:false,
+e:"Falso: una massa efficace maggiore riduce il tunneling attraverso le barriere, quindi le minibande di valenza sono più STRETTE di quelle di conduzione."},
+
+{s:4,t:"tf",q:"When we consider a Superlattice (made with Quantum Wells), in the Valence Band there is a higher hybridization with respect to the Conduction Band.",a:false,
+e:"Falso: le lacune sono più pesanti, penetrano meno nelle barriere e si accoppiano meno → ibridizzazione minore che in banda di conduzione."},
+
+{s:4,t:"tf",q:"In a superlattice, the wider the barrier between the wells, the higher will be the difference in energy between maximum and minimum of the miniband.",a:false,
+e:"Falso: barriere più larghe → minore tunneling → minibande più strette, fino a diventare piatte."},
+
+{s:4,t:"tf",q:"In a semiconductor superlattice, the periodic arrangement of materials with different bandgaps creates minibands, allowing controlled electron transport",a:true,
+e:"Vero: è la definizione di superreticolo come \"cristallo artificiale\", con costante di reticolo (e quindi minibande e zona di Brillouin) progettabili."},
+
+{s:4,t:"tf",q:"In a superlattice, the energy levels form continuous ranges of energies called maxibands",a:false,
+e:"Falso: si chiamano MINIbande (strette, perché nascono dall'accoppiamento debole fra pozzi)."},
+
+{s:4,t:"tf",q:"In the superlattice quantum description, the general solution for the whole wave function is related to an electron in a potential periodic along the x, y directions",a:false,
+e:"Falso: il potenziale periodico artificiale è lungo la direzione di CRESCITA (z); nel piano x–y l'elettrone è libero."},
+
+/* --- Bloch oscillations --- */
+{s:4,t:"mcq",q:"Select the correct statement:",
+o:["The period of the Bloch oscillation is directly proportional to the superlattice constant a","In a bulk structure we don't observe Bloch oscillations because the period of the Bloch oscillation is less than the time interval between two scattering processes","We can observe Bloch oscillations in a superlattice by tuning the superlattice constant so that the period of the Bloch oscillation is less than the time interval between two scattering processes","All the statements are not correct"],a:2,
+e:"T_B = h/(eEa): aumentando a si riduce T_B. Nel superreticolo a è grande (decine di Å) e T_B diventa minore del tempo di scattering τ → le oscillazioni si completano. Nel bulk vale il contrario (T_B > τ), per questo l'opzione 2 ha il segno invertito e la 1 è errata (T_B ∝ 1/a)."},
+
+{s:4,t:"mcq",q:"Which of the following statements is true about the observation of Bloch oscillations?",
+o:["Bloch oscillations can be easily observed in typical bulk metals due to their high conductivity and minimal scattering","Bloch oscillations are difficult to observe in metals because electron scattering is high","Bloch oscillations can be easily observed in bulk insulators, where the electrons are tightly bound","Bloch oscillations can be easily observed in metals, semiconductors, and insulators under normal conditions"],a:1,
+e:"Nei metalli τ è brevissimo (~10⁻¹⁴ s) e molto minore di T_B: l'elettrone viene diffuso molto prima di percorrere la zona di Brillouin."},
+
+{s:4,t:"mcq",q:"What can be done to create the conditions for the observation of Bloch oscillations? A) Adding more impurities to the crystal — B) Use high-purity crystals and cool them to low temperatures — C) Use a superlattice structure — D) Apply an intense magnetic field",
+o:["A and B","B and C","C and D","A and D"],a:1,
+e:"Serve aumentare τ (cristalli puri + bassa T, per ridurre scattering da impurezze e fononi) e ridurre T_B usando un superreticolo (a grande). Le impurezze peggiorano la situazione, il campo magnetico è irrilevante."},
+
+{s:4,t:"mcq",q:"Regarding Bloch oscillations:",
+o:["They can only be observed at high T","We cannot observe them because T_B (period of a Bloch oscillation) is less than τ (average scattering time)","Are the phenomenon for which electrons respond with uniform motion to an oscillating electric field","They can only be observed in superlattices"],a:3,
+e:"In pratica si osservano solo in superreticoli, dove la grande costante di reticolo artificiale rende T_B < τ. Nel bulk il problema è che T_B > τ (opzione 2 invertita) e il fenomeno consiste in un moto OSCILLANTE in risposta a un campo COSTANTE (opzione 3 invertita)."},
+
+{s:4,t:"mcq",q:"What effect does a DC electric field have on electrons below the Fermi level in a metal if no scattering occurs?",
+o:["No change in electron position","Formation of new energy levels","Bloch oscillations","Increase in electron temperature"],a:2,
+e:"Senza scattering, ħk̇ = −eE porta l'elettrone a percorrere l'intera zona di Brillouin, con Bragg reflection al bordo: il risultato è un moto oscillatorio nello spazio reale (oscillazioni di Bloch)."},
+
+{s:4,t:"mcq",q:"Bloch oscillations:",
+o:["are always observed if a DC voltage is applied in a metal","are observed if a DC voltage is applied in a pure metal at cryogenic temperatures","are observed if their period is larger than the scattering time","have a period that, aside from some constants, depends only on the applied electric field"],a:1,
+e:"Occorre massimizzare τ: alta purezza e temperature criogeniche. Il periodo T_B = h/(eEa) dipende anche dalla costante di reticolo a (opzione 4 incompleta) e la condizione corretta è T_B < τ (opzione 3 invertita)."},
+
+{s:4,t:"tf",q:"In a Superlattice under an electric field, Bloch oscillations occur with a frequency which is inversely proportional to the lattice parameter",a:false,
+e:"Falso: ν_B = eEa/h è DIRETTAMENTE proporzionale ad a. È proprio per questo che il superreticolo (a grande) rende le oscillazioni osservabili."}
+];
+
+/* PARTE 4 — Sezione 4b: quantum wires & Landauer, tunneling & resonant tunneling, Coulomb blockade & SET */
+const DATA_4 = [
+/* --- Quantum wires, Landauer --- */
+{s:4,t:"mcq",q:"Select the wrong statement about a Quantum Wire:",
+o:["The quantum conductance does not depend on the geometry of the wire","The DOS of a Quantum Wire is monotonically decreasing","The quantum conductance is quantized","The eigenvalues of a Quantum Wire are a series of parabolas"],a:1,
+e:"Sbagliata: la DOS totale è la somma di rami ∝ 1/√(E−E_n), quindi presenta una divergenza all'inizio di OGNI sub-banda: è a denti di sega, non monotona decrescente (solo la singola sub-banda decresce)."},
+
+{s:4,t:"mcq",q:"Which of the following statements about the density of states in a quantum wire is true?",
+o:["The DOS of many sub-bands goes like 1/√E; this can be derived by calculating the total number of states associated to a specific value of k_x","The total DOS of the sub-bands is qualitatively represented by a periodical repetition of a semi-parabola that assumes the same value for each energy associated to a specific combination of n_y and n_z","It is important to use a step function to consider the shift from zero in the energy level associated to the state n_y = 1 and n_z = 1","All the previous answers are correct"],a:3,
+e:"Le tre affermazioni descrivono gli aspetti complementari dello stesso risultato: g(E) = Σ_{n_y,n_z} (1/π)√(2m*/ħ²)·θ(E−E_{n_y n_z})/√(E−E_{n_y n_z})."},
+
+{s:4,t:"mcq",q:"Consider two systems: one with confinement in two directions (1D quantum wires) and one with confinement in one direction (2D electron gas):",
+o:["The total density of states is the same for both systems","The total density of states is different, but in both cases it is a continuous function of energy","For a given sub-band, in quantum wires g(E) ∝ 1/√E while in 2DEG g(E) = constant","For a given sub-band, in quantum wires g(E) ∝ √E while in 2DEG g(E) = constant"],a:2,
+e:"1D: g(E) ∝ (E−E_n)^{−1/2} (divergente alla soglia). 2D: g(E) costante (gradino). √E è il caso 3D."},
+
+{s:4,t:"mcq",q:"Consider a nanowire whose nanometric dimensions satisfy l_y > l_z, with l_x macroscopic. The order of the first three subbands in terms of the discrete indexes n_y and n_z is:",
+o:["(n_y=0, n_z=0), (n_y=1, n_z=0), (n_y=0, n_z=1)","(n_y=1, n_z=1), (n_y=2, n_z=1), (n_y=1, n_z=2)","(n_y=0, n_z=1), (n_y=1, n_z=0), (n_y=1, n_z=1)","(n_y=1, n_z=1), (n_y=1, n_z=2), (n_y=2, n_z=1)"],a:1,
+e:"E ∝ n_y²/l_y² + n_z²/l_z². Gli indici partono da 1 e, poiché l_y > l_z, l'incremento su n_y costa meno energia: (1,1) → (2,1) → (1,2)."},
+
+{s:4,t:"mcq",q:"When talking about the quantum wire nanostructure, which of the following statements is correct?",
+o:["We can use the particle-in-a-box model along one direction of the system, and the free electron model along the remaining two","The density of states is directly proportional to L_x, where x is the macroscopic direction","In the band structure representation, the order of the parabolas along the E axis is not defined by the dimensions L_x, L_y, L_z","None of the above is correct"],a:1,
+e:"Il numero di stati N(E) (e quindi la DOS non normalizzata) scala con la lunghezza L_x del filo. L'opzione 1 è invertita (box lungo DUE direzioni, elettrone libero lungo UNA) e l'ordine delle parabole dipende proprio da l_y, l_z."},
+
+{s:4,t:"mcq",q:"Suppose you want to calculate the Density of States for a given sub-band in a nanowire (2D confinement), with wire length L_x, E_x = ħ²k_x²/2m, free electrons, independent. How do you calculate the Number of states N(E) used in g(E) = (1/L_x)·dN/dE?",
+o:["N(E) = (L_x/2π)·√(2mE)/ħ","N(E) = (L_x/π)·√(4mE)/ħ","N(E) = (L_x/π)·√(2mE)/ħ","N(E) = (2L_x/π)·√(2mE)/ħ"],a:3,
+e:"k = √(2mE)/ħ; gli stati con |k_x| ≤ k sono 2k/(2π/L_x) = kL_x/π, raddoppiati per lo spin → N = (2L_x/π)√(2mE)/ħ. Derivando si ritrova g(E) = (1/π)√(2m/ħ²)/√E. ⚠️ Se nel corso lo spin viene aggiunto dopo, la risposta attesa è l'opzione 3."},
+
+{s:4,t:"mcq",q:"Which conditions are needed to observe quantized conductance in a quantum wire?",
+o:["High temperatures to enhance thermal energy of electrons","Length of the wire greater than the electron mean free path","Strong electric fields to accelerate electrons across the wire","None of the previous answers is correct"],a:3,
+e:"Serve l'opposto di tutte: basse temperature, lunghezza MINORE del cammino libero medio (trasporto balistico) e piccoli bias (regime lineare)."},
+
+{s:4,t:"mcq",q:"What is the relationship between the Landauer conductance and the geometry of the material?",
+o:["It's inversely proportional to the surface of the material","It's inversely proportional to the volume of the material","They are independent","It's directly proportional to the length of the material"],a:2,
+e:"G = N·2e²/h: dipende solo dal numero di canali (sub-bande) aperti e da costanti fondamentali, non da lunghezza o sezione. È la rottura della legge di Ohm nel regime balistico."},
+
+{s:4,t:"mcq",q:"In a nanowire the conductance:",
+o:["Depends on the geometry of the system","Depends on the number of sub-bands that are contributing to the current","At high T is discretized","is constant"],a:1,
+e:"G = M·2e²/h con M il numero di sub-bande sotto E_F: la conduttanza cresce a gradini quando si apre un nuovo canale. L'alta temperatura smussa i gradini, non li crea."},
+
+{s:4,t:"mcq",q:"When considering electronic transport in a quantum wire, the total current I_tot IS NOT influenced by which of the following parameters?",
+o:["ΔV, the potential difference","l, the length of the wire","E_FL and E_FR, the Fermi levels of the left and right electronic reservoirs","It depends on all the above parameters"],a:1,
+e:"Nel trasporto balistico la corrente non dipende dalla lunghezza del filo (non c'è scattering): dipende solo dai livelli di Fermi dei contatti, cioè dal bias applicato."},
+
+{s:4,t:"mcq",q:"Select the wrong statement about the total current flowing in a 1D quantum wire between two metal contacts:",
+o:["It depends on the Fermi level energy of both metal contacts","If a bias is not applied between the two contacts, a net positive current can be measured","No current is measured if the minimum energy of the band diagram is bigger than the Fermi level","It is given by the sum of two contributions: electrons with positive momentum from the left contact to the right and electrons with negative momentum from the right contact to the left"],a:1,
+e:"Sbagliata: senza bias i due flussi (+k da sinistra e −k da destra) sono uguali e opposti → corrente netta nulla (equilibrio)."},
+
+{s:4,t:"mcq",q:"What does Ballistic Transport describe in a Quantum Nanowire?",
+o:["The transmission probability equal to 1 of electrons from nanowire to contacts, due to reflectionless contacts","The transmission of electrons through a nanowire without any scattering mechanism","The complete absorption of electrons in a nanowire, leading to zero current flow","The transmission of electrons through a nanowire with significant scattering from impurities and lattice vibrations"],a:1,
+e:"Trasporto balistico = l'elettrone attraversa il filo senza subire scattering (L < cammino libero medio). I contatti reflectionless sono un'ipotesi aggiuntiva del modello di Landauer, non la definizione."},
+
+{s:4,t:"mcq",q:"What of the following is not one of the assumptions for the electronic transport in a quantum wire?",
+o:["The contacts are reflectionless","The length of the wire is shorter than the electron Mean Free Path so that there is no scattering in the wire","The temperature doesn't affect by any means the Quantum Landauer Conductance","Electrons instantaneously equilibrate at the contact"],a:2,
+e:"Non è un'ipotesi: la temperatura conta, perché la quantizzazione è visibile solo se k_BT è piccolo rispetto alla separazione fra sub-bande (altrimenti i gradini si smussano)."},
+
+{s:4,t:"mcq",q:"Which of the following is not a physical assumption necessary to derive the Landauer formula?",
+o:["The nanowire must operate at low temperature","The reflection coefficient of electrons at the metal contacts must be taken equal to zero","The length of the nanowire is assumed to be larger than the electron free path","Electrons move ballistically in the nanowire"],a:2,
+e:"È l'opposto dell'ipotesi corretta: la lunghezza deve essere MINORE del cammino libero medio, altrimenti il trasporto è diffusivo e vale la legge di Ohm."},
+
+{s:4,t:"tf",q:"In a quantum wire, the gate voltage controls the Fermi energy of electrons in the channel",a:true,
+e:"Vero: il gate sposta il potenziale elettrostatico del canale rispetto ai reservoir, cioè quante sub-bande stanno sotto E_F → gradini di conduttanza."},
+
+/* --- Tunneling, multiple barriers, resonant tunneling --- */
+{s:4,t:"mcq",q:"Analyzing the transmission probability (T) through a double barrier system as a function of energy, you can notice:",
+o:["A low value of T for all the spectrum","The presence of some resonant energies in which T = 1","A smooth and continuous increase of T as energy increases, without any sharp peaks","T remains constant for all energy levels, unaffected by the resonant properties of the barriers"],a:1,
+e:"Alle energie dei quasi-livelli del pozzo fra le due barriere le interferenze multiple si sommano costruttivamente e T raggiunge 1 (tunneling risonante), anche se ciascuna barriera singola ha T ≪ 1."},
+
+{s:4,t:"mcq",q:"Which is the relation between the Transmission coefficient and the matrix elements of the Transfer Matrix representing a multiple n-barrier (symmetrical) system in tunneling transport?",
+o:["T = 1/|T₂₁|²","T = T₂₁/T₁₁","T = 1/|T₁₁|²","T = 1 − 1/|T₁₁|²"],a:2,
+e:"Per un sistema simmetrico il coefficiente di trasmissione è l'inverso del modulo quadro dell'elemento T₁₁ della matrice di trasferimento totale (prodotto delle matrici dei singoli raccordi)."},
+
+{s:4,t:"mcq",q:"In 1D tunnelling transport, consider three subsequent potential discontinuities defining four regions. The transmission probability of a particle from the first to the fourth region is proportional to: (opzioni ricostruite — nel PDF le formule sono illeggibili)",
+o:["(k₄/k₁)·|T₁₁|²","(k₄/k₁)·1/|T₁₁|²","(k₁/k₄)·|T₂₁|²","1 − (k₄/k₁)·1/|T₁₁|²"],a:1,
+e:"Il flusso trasmesso va normalizzato con il rapporto dei vettori d'onda della prima e dell'ultima regione: T = (k₄/k₁)·|t|² = (k₄/k₁)/|T₁₁|², con T₁₁ elemento della matrice di trasferimento totale."},
+
+{s:4,t:"mcq",q:"The transfer matrix T:",
+o:["Is always diagonal","Has a dependence on the rest mass of electrons","Contains complex numbers","Is an n×n matrix, where n is the number of barriers"],a:2,
+e:"Gli elementi contengono esponenziali e^{±ikx} / e^{±κx}, quindi sono numeri complessi. La matrice è sempre 2×2 (indipendentemente dal numero di barriere, che si moltiplicano) e dipende dalla massa EFFICACE."},
+
+{s:4,t:"mcq",q:"Given a system of 8 potential barriers (at potential V₀) with dimensions allowing tunnelling transport, what is the correct statement about the transmission probability of the electron?",
+o:["To find its value we need to calculate the transfer matrix, that will be an 8×8 matrix due to the number of barriers","The transmission probability will surely be near zero for any energy value E > V₀, due to the high number of barriers","We find its value through the transfer matrix, and we can obtain the so-called resonant state(s), whose energy value changes depending on the separation distance between the barriers","We find its value through the transfer matrix, and we can obtain the so-called resonant state(s), that are special eigenstates for the system"],a:2,
+e:"La matrice resta 2×2 (prodotto di matrici), le risonanze esistono anche con molte barriere e la loro energia è fissata dalla geometria (larghezza dei pozzi fra le barriere). Gli stati risonanti sono quasi-legati, non veri autostati del sistema aperto."},
+
+{s:4,t:"mcq",q:"Which of the following statements about 1D tunneling transport is not correct?",
+o:["In the quantum description of a single barrier, the transmittance is not 0 for electron energies below the barrier potential V₀","For a single barrier system, the transmittance probability is not influenced by the width d of the barrier","The transmission probability can be written in terms of a single transfer matrix element","In the classical description of a single barrier, the transmittance is 1 only for electron energies above V₀"],a:1,
+e:"Non corretta: T decresce esponenzialmente con la larghezza, T ≈ e^{−2κd}. È la dipendenza che rende l'STM così sensibile."},
+
+{s:4,t:"mcq",q:"Select the WRONG statement regarding tunneling transport:",
+o:["Given 2 regions separated by 1 discontinuity, the transfer matrix linking the regions depends only on the k vectors of the electron in each region","The transmission probability is the probability that an electron passes through a discontinuity","In presence of more than 1 discontinuity, the total transfer matrix is given by multiplying all the single matrices","If the electron has energy higher than the value of the barrier, the probability to pass through it is equal to 1 (100%)"],a:3,
+e:"Sbagliata: anche per E > V₀ esiste riflessione quantistica alla discontinuità (T < 1), con oscillazioni dovute all'interferenza; T → 1 solo per E ≫ V₀ o alle risonanze."},
+
+{s:4,t:"mcq",q:"What is a typical characteristic of differential conductance in a resonant-tunnelling diode?",
+o:["It is constant until the breakdown of the diode","It is directly proportional to the applied bias","It is negative beyond a certain applied bias","It is always constant"],a:2,
+e:"Oltre il picco di risonanza il livello quasi-legato esce dalla finestra di energia dei portatori iniettati: la corrente cala all'aumentare della tensione → regione a resistenza differenziale negativa (NDR), sfruttata per oscillatori."},
+
+{s:4,t:"mcq",q:"How do we induce resonant tunneling in a resonant-tunnelling diode?",
+o:["By increasing its temperature to a specific value","By means of the constant high energy of the electrons inside it","By having a very high dopant concentration region and an intrinsic region close together","By applying a voltage between the contacts that matches the first resonant energy"],a:3,
+e:"Il bias allinea il livello di Fermi dell'emettitore con il livello quasi-legato del pozzo: a quel punto T ≈ 1 e la corrente ha un picco."},
+
+{s:4,t:"tf",q:"The transmission coefficient of a single barrier quantum system is higher than the transmission coefficient of a multiple barrier system, for each energy",a:false,
+e:"Falso: alle energie di risonanza un sistema a più barriere può avere T = 1, molto maggiore del T della barriera singola."},
+
+{s:4,t:"tf",q:"The transmission probability of a double barrier Quantum Well is always smaller than the transmission probability of a single barrier",a:false,
+e:"Falso: è il controintuitivo risultato del tunneling risonante — alle energie risonanti T_doppia = 1 > T_singola."},
+
+{s:4,t:"tf",q:"Each resonant energy level of a resonant-tunnelling diode represents an eigenstate.",a:false,
+e:"Falso: sono stati quasi-legati (risonanze) con vita media finita, non autostati stazionari del sistema aperto."},
+
+/* --- Coulomb blockade, SET --- */
+{s:4,t:"mcq",q:"In a single electron transistor (SET):",
+o:["A specific value of the gate voltage V_G exists such that the energy cost for an electron to flow into the island is the smallest possible but not equal to zero because of the capacitive effects","The flow of electrons can occur also twice at a time, provided that the gate voltage is doubled with respect to that of the single electron flow","When the condition V_G = ne/C is met, the electron can tunnel only if the temperature is above a critical level","All the answers are wrong"],a:3,
+e:"Ai punti di degenerazione V_G = (2n+1)e/2C il costo energetico è esattamente ZERO (opzione 1 sbagliata); gli elettroni passano uno alla volta per definizione (opzione 2); e serve k_BT ≪ E_C, cioè temperatura BASSA (opzione 3)."},
+
+{s:4,t:"mcq",q:"In the single electron transistor:",
+o:["The island involved in the flow of electrons needs to be at least of the order of µm size","Many electrons flow from the source to the island region contemporarily","The current flow does not depend on the gate voltage","The two-barriers system can be made by an STM nano-oxidation process"],a:3,
+e:"L'isola deve essere nanometrica (capacità piccola → E_C = e²/2C ≫ k_BT), il trasporto è un elettrone alla volta ed è controllato dal gate. Le barriere si possono realizzare per nano-ossidazione locale con punta STM/AFM."},
+
+{s:4,t:"mcq",q:"What are some benefits of the SET with respect to similar traditional devices?",
+o:["It consumes less energy, and therefore produces less heat","It can be used to heat other circuits up","It has a very low resistance, so it can produce more current","It can be easily turned on and off"],a:0,
+e:"Muovendo un elettrone alla volta la potenza dissipata è minima. Al contrario la resistenza è alta (> h/e² ≈ 26 kΩ) e le correnti sono piccolissime."},
+
+{s:4,t:"mcq",q:"What can a SET not be used for?",
+o:["Sensitive electrometer","Single electron state transistor logic","Sensitive charge detectors","Linear amplifier"],a:3,
+e:"La caratteristica I–V del SET è fortemente non lineare e periodica nel gate (oscillazioni di Coulomb): è ottimo come elettrometro/rivelatore di carica, inutilizzabile come amplificatore lineare."},
+
+{s:4,t:"tf",q:"Electrons in a S.E.T. can move via resonant tunneling without \"energy cost\" if and only if the gate voltage is larger than a specific value",a:false,
+e:"Falso: non serve una tensione \"maggiore di\", ma uno dei valori DISCRETI di degenerazione V_G = (2n+1)e/2C; fuori da quei punti vale il blocco di Coulomb."},
+
+{s:4,t:"tf",q:"In the Coulomb blockade, if V = n·e/C, resonant tunnelling transport of multiple electrons together occurs.",a:false,
+e:"Falso: il trasporto avviene un elettrone alla volta, e i punti in cui è permesso sono quelli di degenerazione (semi-interi, (2n+1)e/2C), non V = ne/C."},
+
+{s:4,t:"tf",q:"The Coulomb blockade effect can be used in single-electron transistors (SETs) to control the flow of individual electrons",a:true,
+e:"Vero: è esattamente il principio di funzionamento, l'energia di carica E_C = e²/2C impedisce l'ingresso di un secondo elettrone."},
+
+{s:4,t:"tf",q:"In a single-electron transistor, the gate electrode directly controls the tunneling barrier height between the source and the drain",a:false,
+e:"Falso: il gate è accoppiato capacitivamente e sposta il potenziale elettrostatico (i livelli di carica) dell'isola; le barriere di tunnel sono fisse, definite dalla fabbricazione."}
+];
+
+/* PARTE 5 — Sezione 5: Applications of quantum simulations (Born–Oppenheimer, Hartree, Hartree–Fock, Slater, DFT) */
+const DATA_5 = [
+{s:5,t:"mcq",q:"The Born–Oppenheimer approximation is based on:",
+o:["the higher inertia of the nuclei with respect to the electron's inertia","the different charge of electron and protons","the positions of the atoms","the nuclei's interaction"],a:0,
+e:"M_nucleo/m_e ≈ 10³–10⁵: i nuclei si muovono molto più lentamente, quindi gli elettroni si riadattano istantaneamente a una configurazione nucleare \"congelata\"."},
+
+{s:5,t:"mcq",q:"Which statement about the Born–Oppenheimer approximation is NOT correct?",
+o:["Nuclei move on a potential energy surface defined by electronic energy eigenvalues","The total Hamiltonian can be separated into nuclear and electronic contributions","Nuclear positions are fixed when solving the electronic Schrödinger equation","Real-time interaction between electronic and nuclear motions is considered"],a:3,
+e:"Non corretta: è proprio ciò che la BO TRASCURA (accoppiamento non adiabatico). Se servisse, bisognerebbe andare oltre BO (dinamica non adiabatica)."},
+
+{s:5,t:"mcq",q:"Considering the Born–Oppenheimer approximation, it is true that:",
+o:["The electronic properties depend both on the nuclei and electrons movement","The electronic wavefunction does not depend on the positions of the nuclei","The motion of electrons and nuclei can be separated because nuclei move much slower than electrons","The momentum of the nuclei is comparable to that of the electrons because the difference in velocity is compensated by the difference in mass"],a:2,
+e:"È l'enunciato della separazione adiabatica. La funzione d'onda elettronica dipende dalle posizioni nucleari come PARAMETRI, non dal loro moto."},
+
+{s:5,t:"mcq",q:"In the study of crystalline solids, what does the Born–Oppenheimer approximation state?",
+o:["The effect of all of the electrons in the solid on one specific electron can be considered as a constant mean field","The properties of the solid are based only on the valence electrons, not the core ones","The nuclei of the atoms can be considered still with respect to the electrons","The interactions between nuclei can be neglected"],a:2,
+e:"Nuclei immobili (clamped nuclei). L'opzione 1 descrive il campo medio, la 2 l'approssimazione di pseudopotenziale: approssimazioni diverse e successive."},
+
+{s:5,t:"mcq",q:"Select the wrong statement about the Born–Oppenheimer approximation:",
+o:["The many-body Hamiltonian depends on the position of the electrons","The kinetic energy of the nuclei can be neglected because they are orders of magnitude more massive than electrons","The Coulomb repulsion between nuclei is considered a fixed quantity","The wavefunction solving the Schrödinger equation for the many-body Hamiltonian depends explicitly on the position of the nuclei"],a:3,
+e:"Sbagliata: la funzione d'onda elettronica dipende dalle coordinate nucleari solo in modo PARAMETRICO, non esplicito; le variabili esplicite sono le coordinate elettroniche."},
+
+{s:5,t:"mcq",q:"Which of the following statements about the Hamiltonian in the Born–Oppenheimer approximation is false?",
+o:["The main simplifications are related to the term describing the kinetic energy of the nuclei and the one describing the repulsion between each other","The Hamiltonian explicitly depends only on the electrons' position and the constant repulsion between atoms","The Hamiltonian, although it does not depend explicitly on the atomic configuration, varies if the position of the atoms changes","All the statements are false"],a:3,
+e:"Le prime tre affermazioni sono tutte corrette (T_N trascurata, V_NN costante, dipendenza solo parametrica da R): di conseguenza l'unica affermazione FALSA è proprio la quarta. ⚠️ Domanda con enunciato ambiguo: verificala con il docente."},
+
+{s:5,t:"mcq",q:"In first principles simulations, which of the following energy contributions can be neglected in the Born–Oppenheimer approximation?",
+o:["Kinetic energy of electrons","Kinetic energy of ions","Electron–ion attraction","Ion–ion repulsion"],a:1,
+e:"Si trascura T_ioni (nuclei fermi); la repulsione ione–ione non si trascura ma diventa una costante additiva per ogni configurazione."},
+
+{s:5,t:"mcq",q:"Suppose considering the system of molecular Hydrogen (H₂). The behaviour of the potential energy as a function of the distance between the two H atoms is:",
+o:["Monotonically decreasing","Monotonically increasing","It decreases until the minimum and then goes to infinity","It decreases until the minimum and then tends to zero"],a:3,
+e:"Curva di Morse: a grandi distanze E → 0 (atomi liberi), scende fino al minimo alla distanza di legame, poi diverge a +∞ per repulsione nucleare a R → 0. Percorrendo R da ∞ a 0: decresce, minimo, poi cresce; letta nel verso R crescente, dopo il minimo tende a zero."},
+
+{s:5,t:"mcq",q:"Which approximation is used in the Hamiltonian within the Born–Oppenheimer framework for reducing the degrees of freedom so that the interactions among electrons depend only on one electron with coordinates r_i?",
+o:["First order approximation","Hartree–Fock approximation","Mean field approximation","Free electron approximation"],a:2,
+e:"L'approssimazione di campo medio: ogni elettrone sente un potenziale effettivo generato dalla densità degli altri, riducendo il problema a molti corpi a tanti problemi a un corpo."},
+
+{s:5,t:"tf",q:"The mean field approximation simplifies the resolution of the Schrödinger equation for many electrons by expressing the many-electron Hamiltonian as the product of many single-electron Hamiltonians",a:false,
+e:"Falso: l'Hamiltoniano diventa una SOMMA di Hamiltoniani a singolo elettrone (è la funzione d'onda a diventare un prodotto)."},
+
+{s:5,t:"mcq",q:"What does the Hartree product approximation imply for the many-body wavefunction?",
+o:["Taking into account the antisymmetry of the wavefunction","Including exchange and correlation effects between particles","Treating electrons as independent, with no exchange or correlation effects","Using a more accurate method than Hartree–Fock or DFT"],a:2,
+e:"Ψ = φ₁(r₁)φ₂(r₂)…φ_N(r_N): |Ψ|² è il prodotto delle probabilità, cioè eventi indipendenti → nessuna correlazione e nessuno scambio."},
+
+{s:5,t:"mcq",q:"The Hartree product:",
+o:["is a reasonable approximation for the many-body eigenfunction since it satisfies the antisymmetry principle","is a linear combination of spin orbitals normalized to the number of electrons","is a product of orthonormal spin orbital states","if squared, it gives the probability of correlated events"],a:2,
+e:"È per definizione un prodotto di spin-orbitali ortonormali. NON è antisimmetrico (suo difetto principale) e il suo modulo quadro descrive eventi INDIPENDENTI."},
+
+{s:5,t:"mcq",q:"What is the problem with the simple Hartree product?",
+o:["It is not linear","It is useless to describe any quantum system","It does not satisfy the anti-symmetry principle","It cannot be used to describe a system with more than 2 electrons"],a:2,
+e:"Gli elettroni sono fermioni: Ψ deve cambiare segno scambiando due particelle. Il prodotto di Hartree non lo fa, quindi viola Pauli."},
+
+{s:5,t:"mcq",q:"How can you retrieve the spin orbital φ_i from the Hartree equation ĥ_i φ_i = ε_i φ_i?",
+o:["You can solve the eigenvalue equation in one shot because the single electron Hamiltonian is known","You have to use an iterative method starting from an initial guess, since the Hamiltonian ĥ_i depends also on the solution","You have to use an iterative method starting from an initial guess, since the Hamiltonian ĥ_i does not depend on the solution","You have to guess the Hamiltonian and solve the equation using a self-consistent field approach"],a:1,
+e:"ĥ_i contiene il potenziale di Hartree costruito dalle densità degli altri orbitali: l'equazione è non lineare e va risolta in modo autoconsistente (SCF), partendo da un guess."},
+
+{s:5,t:"mcq",q:"What is the difference between the Hartree product and the antisymmetrized Hartree product?",
+o:["The first consists in the product of single electron wavefunctions, while the second exploits a normalized linear combination of products of single electron wavefunctions","The first describes correctly correlation among electrons with parallel spins, while the second among electrons with opposite spins","The first can be written as a Slater determinant, while the second has n−1 terms","The first accounts for the correlation between electrons, while the second is strictly connected to the probability of independent events"],a:0,
+e:"L'antisimmetrizzazione produce una combinazione lineare normalizzata di N! prodotti con segni alternati, cioè il determinante di Slater."},
+
+{s:5,t:"tf",q:"A single Hartree product always describes independent, uncorrelated electrons",a:true,
+e:"Vero: |Ψ|² fattorizza, quindi la probabilità congiunta è il prodotto delle probabilità singole → elettroni statisticamente indipendenti."},
+
+{s:5,t:"tf",q:"With the single Hartree product we can get the exact ground state of a many-body system",a:false,
+e:"Falso: è una funzione di prova variazionale che ignora scambio e correlazione; dà sempre un'energia superiore a quella esatta."},
+
+{s:5,t:"mcq",q:"Select the wrong statement about the Hartree–Fock equation:",
+o:["The Hartree term corresponds to the Coulomb repulsion between electrons","The exchange correlation term has a pure quantum interpretation (no classical meaning)","It is a single particle Schrödinger-like equation","It considers the complete correlation between electrons with same or opposite spin"],a:3,
+e:"Sbagliata: HF include solo la correlazione di SCAMBIO (spin paralleli, buca di Fermi); la correlazione coulombiana vera e propria (soprattutto fra spin antiparalleli) è assente — da qui la definizione di \"energia di correlazione\" = E_esatta − E_HF."},
+
+{s:5,t:"mcq",q:"Which of the following statements about the Hartree–Fock method is false?",
+o:["It is a mean-field approach used to solve the many-body Schrödinger equation","It assumes the total wavefunction of a system can be written as a Slater determinant","It includes the exchange interactions between electrons","It accounts for electron correlation"],a:3,
+e:"Falsa: HF per costruzione NON include la correlazione (oltre a quella di scambio). Serve post-HF (CI, MP2, coupled cluster) o DFT."},
+
+{s:5,t:"mcq",q:"Which of the following statements about the Hartree–Fock approximation is wrong?",
+o:["It exploits many-body wavefunctions written as Slater determinants","It overestimates the Coulomb repulsion between electrons more than the Hartree approximation","A correction term appears in the Hartree–Fock equation with respect to the Hartree equations that lowers the energy","It does not describe the correlation of antiparallel electrons suitably"],a:1,
+e:"Sbagliata: è il contrario. Il termine di scambio RIDUCE la repulsione fra elettroni con spin parallelo (si tengono lontani), quindi è Hartree a sovrastimarla."},
+
+{s:5,t:"mcq",q:"The Hartree–Fock approximation:",
+o:["Uses the Hartree product as wavefunction","Uses the Slater's determinant as wavefunction","Introduces a positive additional term in the energy","Allows to correlate electrons with different spin"],a:1,
+e:"HF = principio variazionale applicato a un singolo determinante di Slater. Il termine di scambio è negativo (abbassa l'energia) e riguarda spin paralleli."},
+
+{s:5,t:"mcq",q:"Considering the exchange term in the Hartree–Fock equation, it is true that:",
+o:["It raises the Coulomb repulsion between electrons with the same spin because in the Hartree approximation we underestimate the Coulomb relation","It is positive for electrons with different spin","Exactly like the Hartree term, it has no classical counterpart, and it is a purely quantum effect","It is a result of the anti-symmetry of the total wavefunction due to the Pauli exclusion principle"],a:3,
+e:"Il termine di scambio nasce dall'antisimmetria del determinante di Slater (Pauli). È il termine di HARTREE ad avere un chiaro analogo classico (potenziale elettrostatico della densità), non quello di scambio."},
+
+{s:5,t:"mcq",q:"Select the correct statement:",
+o:["Electrons are Fermions, so their wavefunction must be symmetric","The Slater determinant is used to define an antisymmetric wavefunction but does not consider the Pauli exclusion principle","The Slater determinant describes the exchange correlation between electrons with the same spin","The Slater determinant describes the exchange correlation between electrons with the opposite spin"],a:2,
+e:"Un singolo determinante introduce la buca di Fermi fra elettroni con spin PARALLELO. La funzione d'onda fermionica è antisimmetrica, e l'antisimmetria implica automaticamente Pauli."},
+
+{s:5,t:"mcq",q:"Considering the Slater determinant, it is true that:",
+o:["Exchanging two particles implies the exchange of two rows","It is necessary to make the Hartree product symmetrized, since electrons are fermions","It satisfies the anti-symmetry principle, because when two particles occupy the same orbitals two rows are the same and consequently the determinant is zero","All the answers are false"],a:0,
+e:"Le righe del determinante corrispondono agli elettroni: scambiarne due equivale a scambiare due righe, con conseguente cambio di segno. L'opzione 2 è sbagliata (ANTIsimmetrizzato) e la 3 confonde l'antisimmetria con il principio di Pauli (è una conseguenza, non la causa)."},
+
+{s:5,t:"mcq",q:"Why do we use the Slater determinant?",
+o:["Because it's a compact way to write the wavefunction","Because it guarantees symmetry and the Pauli principle","Because it guarantees antisymmetry and the Pauli principle","To make easy operations between wavefunctions"],a:2,
+e:"Il determinante cambia segno se si scambiano due righe (antisimmetria) e si annulla se due spin-orbitali coincidono (Pauli)."},
+
+{s:5,t:"mcq",q:"What is the method that assumes that the exact N-body wave function of the system can be approximated by a single Slater determinant?",
+o:["The Quantum chemistry method","The Tight-Binding method","The Gauss method","The Hartree–Fock method"],a:3,
+e:"È esattamente l'ipotesi di partenza del metodo di Hartree–Fock."},
+
+{s:5,t:"mcq",q:"The Coulomb repulsion term between electrons in the many-body Hamiltonian is expressed as:",
+o:["Σ_i Σ_{j≠i} e²/(4πε₀|r_i − r_j|)","(1/2) Σ_i Σ_{j≠i} e²/(4πε₀|r_i − r_j|)","(1/2) Σ_i Σ_{j≠i} e/(4πε₀|r_i − r_j|)","None of the previous"],a:1,
+e:"Serve il fattore ½ per non contare due volte ciascuna coppia (i,j) e (j,i), e il numeratore è e² (prodotto delle due cariche)."},
+
+{s:5,t:"mcq",q:"The Hellmann–Feynman theorem states that the force on a nucleus can be derived from:",
+o:["The wavefunction describing all particles in the system","The average kinetic energy of electrons in the system","The expectation value of the Hamiltonian based on the electron density","The potential energy between pairs of electrons and nuclei"],a:2,
+e:"F_I = −∂E/∂R_I = −⟨Ψ|∂Ĥ/∂R_I|Ψ⟩: basta il valore di aspettazione della derivata dell'Hamiltoniano sullo stato fondamentale (esprimibile tramite la densità elettronica), senza derivare la funzione d'onda."},
+
+{s:5,t:"mcq",q:"How can we use the Hellmann–Feynman theorem?",
+o:["We just need to know the ground state to get all information on interactions of the atoms","It's used to calculate the derivative of the wavefunction","We need to know only the ground state and the Hamiltonian to get the forces on atoms","We don't use it"],a:2,
+e:"È il fondamento della dinamica molecolare ab initio: dalla densità/stato fondamentale e dalla derivata dell'Hamiltoniano si ottengono le forze, senza calcolare ∂Ψ/∂R."},
+
+{s:5,t:"tf",q:"Pauli exclusion principle holds if you consider a Slater's determinant wavefunction",a:true,
+e:"Vero: se due spin-orbitali sono identici due righe coincidono e il determinante si annulla → stato proibito."},
+
+{s:5,t:"tf",q:"The Slater determinant satisfies the anti-symmetry principle but not the Pauli principle",a:false,
+e:"Falso: soddisfa entrambi — il principio di Pauli è una conseguenza diretta dell'antisimmetria."},
+
+{s:5,t:"tf",q:"In building a many-body wavefunction in first principles simulations, to get the correlation between electrons of antiparallel spin, a linear combination of Slater determinants shall be exploited",a:true,
+e:"Vero: un singolo determinante non correla spin antiparalleli; serve una combinazione di determinanti (Configuration Interaction, multi-reference)."},
+
+{s:5,t:"tf",q:"The Schrödinger equation for a many-body system can be solved analytically with the help of Density Functional Theory",a:false,
+e:"Falso: la DFT riformula il problema in termini della densità (equazioni di Kohn–Sham), ma la soluzione è numerica e autoconsistente, e il funzionale di scambio-correlazione esatto è ignoto."},
+
+{s:5,t:"tf",q:"In Density Functional Theory, the unknown is the electron density because it is much easier to determine it with respect to the total wavefunction, but this implies that it is not possible to get the same amount of information.",a:false,
+e:"Falso: per il teorema di Hohenberg–Kohn la densità dello stato fondamentale determina univocamente il potenziale esterno e quindi tutte le proprietà dello stato fondamentale: nessuna perdita di informazione (sullo stato fondamentale)."},
+
+{s:5,t:"tf",q:"The Rydberg is often used in first principles simulations as a unit of length and it corresponds to 0.529177 Ångstroms.",a:false,
+e:"Falso: 0.529177 Å è il raggio di Bohr (unità di LUNGHEZZA). Il Rydberg è un'unità di ENERGIA (≈ 13.606 eV)."}
+];
+
+
+const SECTIONS=[
+ {id:1,n:"Solid State Physics Review",ects:"0,5 ECTS",c:"var(--s1)"},
+ {id:2,n:"Surface and interface effects",ects:"1 ECTS",c:"var(--s2)"},
+ {id:3,n:"Heterojunctions, 2D electron gas and HEMT",ects:"1 ECTS",c:"var(--s3)"},
+ {id:4,n:"Low dimensionality systems",ects:"1,5 ECTS",c:"var(--s4)"},
+ {id:5,n:"Applications of quantum simulations",ects:"2 ECTS",c:"var(--s5)"}
+];
+const ALL=[].concat(DATA_1,DATA_2,DATA_3,DATA_4,DATA_5).map((q,i)=>({...q,uid:i}));
+
+/* ---------- home ---------- */
+const $=id=>document.getElementById(id);
+$("srcbadge").textContent="📄 "+ALL.length+" domande estratte dal PDF del corso";
+$("allcnt").textContent=ALL.length;
+const seclist=$("seclist");
+SECTIONS.forEach(s=>{
+  const n=ALL.filter(q=>q.s===s.id).length;
+  const b=document.createElement("button");
+  b.className="sec";
+  b.innerHTML='<span class="dot" style="background:'+s.c+'">'+s.id+'</span>'+
+    '<span><h3>'+s.n+'</h3><p>'+s.ects+'</p></span>'+
+    '<span class="cnt"><b>'+n+'</b>domande</span>';
+  b.onclick=()=>start(ALL.filter(q=>q.s===s.id),s.n,false);
+  seclist.appendChild(b);
+});
+$("btnRand").onclick=()=>start(ALL.slice(),"Mix casuale",true);
+$("btnRand20").onclick=()=>start(shuffle(ALL.slice()).slice(0,20),"Simulazione rapida (20)",false,true);
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ---------- state ---------- */
+let deck=[],idx=0,answers={},title="",exam=false;
+
+function start(list,name,rand,isExam){
+  deck=rand?shuffle(list):list; idx=0; answers={}; title=name; exam=!!isExam;
+  $("home").classList.add("hidden"); $("result").classList.add("hidden");
+  $("study").classList.remove("hidden");
+  $("secName").textContent=name;
+  render(); window.scrollTo(0,0);
+}
+function goHome(){
+  $("study").classList.add("hidden"); $("result").classList.add("hidden");
+  $("home").classList.remove("hidden"); window.scrollTo(0,0);
+}
+$("btnHome").onclick=goHome; $("btnHome2").onclick=goHome;
+$("btnShuffle").onclick=()=>{deck=shuffle(deck);idx=0;answers={};render();};
+$("btnRestart").onclick=()=>{idx=0;answers={};render();};
+$("btnAgain").onclick=()=>{idx=0;answers={};$("result").classList.add("hidden");$("study").classList.remove("hidden");render();};
+
+/* ---------- render ---------- */
+function render(){
+  const q=deck[idx];
+  $("counter").textContent=(idx+1)+" / "+deck.length;
+  $("prog").style.width=((idx)/deck.length*100)+"%";
+  $("typep").textContent=q.t==="tf"?"Vero / Falso":"Scelta multipla";
+  const vp=$("verp");
+  vp.className="pill "+(q.v?"v":"d");
+  vp.textContent=q.v?"✓ risposta verificata":"⚠ da verificare";
+  const a=Object.values(answers);
+  const g=a.filter(x=>x===true).length, r=a.filter(x=>x===false).length;
+  $("score").innerHTML='<span class="g">'+g+' ✓</span> &nbsp;<span class="r">'+r+' ✗</span>';
+
+  $("qtext").textContent=q.q;
+  const box=$("opts"); box.innerHTML=""; box.className="opts"+(q.t==="tf"?" tfrow":"");
+  const given=answers[q.uid];
+  const labels=q.t==="tf"?["Vero","Falso"]:q.o;
+  const correct=q.t==="tf"?(q.a?0:1):q.a;
+
+  labels.forEach((txt,i)=>{
+    const b=document.createElement("button");
+    b.className="opt";
+    b.innerHTML=(q.t==="tf"?"":'<span class="k">'+"ABCD"[i]+'</span>')+'<span>'+txt+'</span>';
+    if(given!==undefined){
+      b.classList.add("locked");
+      if(i===correct)b.classList.add("good");
+      else if(i===answers[q.uid+"_pick"])b.classList.add("bad");
+      else b.classList.add("dimmed");
+    } else {
+      b.onclick=()=>pick(i,correct);
+    }
+    box.appendChild(b);
+  });
+
+  const ex=$("expl");
+  if(given!==undefined){
+    ex.classList.remove("hidden");
+    const ok=given===true;
+    const sol=q.t==="tf"?(q.a?"VERO":"FALSO"):("ABCD"[correct]+" — "+q.o[correct]);
+    ex.innerHTML='<div class="verdict '+(ok?"g":"r")+'">'+(ok?"✓ Corretto":"✗ Sbagliato")+
+      '</div><b>Risposta: '+sol+'</b><br>'+q.e;
+  } else { ex.classList.add("hidden"); ex.innerHTML=""; }
+
+  $("btnPrev").disabled=idx===0;
+  $("btnReveal").disabled=given!==undefined;
+  $("btnNext").textContent=idx===deck.length-1?"Fine ✓":"Successiva →";
+}
+function pick(i,correct){
+  const q=deck[idx];
+  answers[q.uid]=(i===correct); answers[q.uid+"_pick"]=i;
+  render();
+}
+$("btnReveal").onclick=()=>{
+  const q=deck[idx];
+  answers[q.uid]="shown"; answers[q.uid+"_pick"]=-1; render();
+};
+$("btnPrev").onclick=()=>{if(idx>0){idx--;render();window.scrollTo(0,0);}};
+$("btnNext").onclick=()=>{
+  if(idx<deck.length-1){idx++;render();window.scrollTo(0,0);}
+  else finish();
+};
+function finish(){
+  const a=Object.keys(answers).filter(k=>!k.endsWith("_pick")).map(k=>answers[k]);
+  const g=a.filter(x=>x===true).length, tot=deck.length;
+  $("study").classList.add("hidden"); $("result").classList.remove("hidden");
+  $("rscore").textContent=g+" / "+tot;
+  const p=Math.round(g/tot*100);
+  $("rtext").textContent=p>=80?"Ottimo — "+p+"% di risposte corrette.":
+                         p>=60?"Buono — "+p+"%, ripassa gli argomenti sbagliati.":
+                                p+"% corrette: conviene rivedere la sezione.";
+  window.scrollTo(0,0);
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown",e=>{
+  if($("study").classList.contains("hidden"))return;
+  const q=deck[idx], given=answers[q.uid];
+  if(e.key==="ArrowRight"){$("btnNext").click();e.preventDefault();return;}
+  if(e.key==="ArrowLeft"){$("btnPrev").click();e.preventDefault();return;}
+  if(e.key===" "){if(given===undefined)$("btnReveal").click();e.preventDefault();return;}
+  if(given!==undefined)return;
+  const correct=q.t==="tf"?(q.a?0:1):q.a;
+  if(q.t==="tf"){
+    if(e.key.toLowerCase()==="v")pick(0,correct);
+    if(e.key.toLowerCase()==="f")pick(1,correct);
+  } else {
+    const n="1234".indexOf(e.key);
+    if(n>=0&&n<q.o.length)pick(n,correct);
+  }
+});
+</script>
+</body>
+</html>
